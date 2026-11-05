@@ -31,9 +31,14 @@ You can also open `index.html` directly, but a local server is recommended so br
 Features:
 
 - Load multiple files at once (drag and drop anywhere, or use **Upload**).
-- Named entries for all animatronics, upgrades, minigames, trophies and challenges — no guessing array indices.
+- Named entries for all animatronics, upgrades, minigames, achievements and challenges — no guessing array indices.
+- **Achievements** are grouped by gem type (Ruby → Bloodstone) in the Extras menu order, with descriptions and trophy icons.
+- **Animatronics** are grouped by category/set by default (Classics, Withereds, Toys, …), with tile icons, role/game grouping, and a details panel containing the gallery description and developer notes.
+- **Minigames** are split into starter, arcade cabinet, shop and bonus cartridge groups, with menu icons.
+- The 61 undescribed `UNKNOWN` development slots are hidden by default. A toggle reveals them if you need to inspect the raw array.
+- **Upgrades** show their icon, description and price in both the run editor and the records editor.
 - Bulk actions: unlock everything, max tokens/scores, complete challenges, complete salvage flags, max stickers, and more.
-- Filters and search on large grids.
+- Filters and search on large grids, with group-aware filtering.
 - Undo/redo (`Ctrl+Z` / `Ctrl+Shift+Z`), session restore, and `Ctrl+S` to download.
 - Readable settings (graphics/audio/gameplay/keybinds) and key capture.
 - Raw JSON tab with validation and formatting.
@@ -69,7 +74,9 @@ The editor appends the trailing NUL byte the game's `buffer_string` expects. Exi
 
 ## Project layout
 
-Game data (`data.js`) was extracted from `data.win` using UndertaleModTool/Underanalyzer, then parsed from the decompiled GML data tables (`AnimatronicData`, `UpgradeData`, `MinigameData`, trophy names, custom-night presets, rooms and phone-call assets).
+Game data (`data.js`) was extracted from `data.win` using UndertaleModTool/Underanalyzer, then parsed from the decompiled GML data tables (`AnimatronicData`, `ExtrasDescriptions`, `AnimatronicSortingData`, `UpgradeData`, `MinigameData`, `oExtras_Trophies_Create_0`, custom-night presets, rooms and phone-call assets).
+
+Trophy order, descriptions, gem types and icons come from the Extras trophy menu (`Trophies[]`, `DisplayTrophies` sort, `sTrophy_Back` / `sTrophyIcons`). Minigame groups follow the shuffle and shop categories. Animatronic categories come from `get_animatronic_set`; gallery descriptions and dev notes come from `ExtrasDescriptions`; tile icons come from each character's `Tile` sprite. Upgrade descriptions come from `get_upgrades`, and upgrade icons come from `sShopItemSalvageIcons`.
 
 ---
 

@@ -19,11 +19,17 @@
 
   const ANIM = DATA.animatronics;
   const ANIM_BY_ID = new Map(ANIM.map(a => [a.id, a]));
+  const KNOWN_ANIM = ANIM.filter(a => a.known);
+  const KNOWN_ANIM_IDS = new Set(KNOWN_ANIM.map(a => a.id));
   const UPGRADES = DATA.upgrades;
   const UPGRADE_BY_ID = new Map(UPGRADES.map(u => [u.id, u]));
   const MINIGAMES = DATA.minigames;
   const MINIGAME_BY_ID = new Map(MINIGAMES.map(m => [m.id, m]));
-  const TROPHIES = DATA.trophies;
+  const TROPHIES = [...DATA.trophies].sort((a, b) => (a.type - b.type) || (a.id - b.id));
+  const TROPHY_TYPES = META.trophyTypes || [];
+  const TROPHY_TYPE_BY_ID = new Map(TROPHY_TYPES.map(t => [t.id, t]));
+  const MINI_CATS = META.minigameCategories || [];
+  const ANIM_SET_ORDER = META.animatronicSets || [];
   const CHALLENGES = DATA.customChallenges;
   const ELEANOR = DATA.eleanorChallenges;
   const CONSUMABLES = DATA.consumables || [];
@@ -59,6 +65,12 @@
     return nf.format(Math.round(n * 100) / 100);
   }
   function fmtMoney(v) { return '$' + (Number.isFinite(Number(v)) ? mf.format(Number(v)) : '0.00'); }
+  function numberInputValue(v) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return v ?? '';
+    if (Number.isInteger(n)) return String(n);
+    return String(Math.round(n * 1e6) / 1e6);
+  }
   function fmtDuration(v) {
     let n = Number(v);
     if (!Number.isFinite(n) || n < 0) return '—';
@@ -295,6 +307,8 @@
     currentId: null,
     page: 'overview',
     subTab: { animatronics: 'pages' },
+    groupBy: { animatronics: 'set' },
+    showUnknown: false,
     filters: {},
     ui: { crt: true, bannerDismissed: false },
     modal: null,
@@ -589,6 +603,18 @@
       const bar = $(`[data-bar="${key}"] > i`);
       if (bar) bar.style.width = `${r.t ? Math.min(100, (r.v / r.t) * 100) : 0}%`;
     });
+    $$('[data-trophy-type]').forEach(el => {
+      const type = Number(el.dataset.trophyType);
+      const list = TROPHIES.filter(t => t.type === type);
+      const got = list.filter(t => !!(file.data._UnlockedTrophies || [])[t.id]).length;
+      el.textContent = `${got}/${list.length}`;
+    });
+    $$('[data-mini-cat]').forEach(el => {
+      const cat = MINI_CATS.find(c => c.id === el.dataset.miniCat);
+      if (!cat) return;
+      const got = cat.ids.filter(id => !!(file.data._UnlockedMinigames || [])[id]).length;
+      el.textContent = `${got}/${cat.ids.length}`;
+    });
   }
 
   /* ==========================================================================
@@ -768,7 +794,7 @@
       </select>`;
     } else {
       control = `<input type="${type}" data-path="${esc(path)}" data-type="${type === 'number' ? 'number' : 'text'}"
-        value="${esc(value ?? '')}" ${step !== undefined ? `step="${esc(step)}"` : ''} ${min !== undefined ? `min="${esc(min)}"` : ''} ${max !== undefined ? `max="${esc(max)}"` : ''}
+        value="${esc(type === 'number' ? numberInputValue(value) : (value ?? ''))}" ${step !== undefined ? `step="${esc(step)}"` : ''} ${min !== undefined ? `min="${esc(min)}"` : ''} ${max !== undefined ? `max="${esc(max)}"` : ''}
         ${placeholder ? `placeholder="${esc(placeholder)}"` : ''} ${disabled ? 'disabled' : ''} ${attrs} autocomplete="off" spellcheck="false">`;
     }
     return `<label class="field ${wide ? 'w-100' : ''}">
@@ -785,28 +811,42 @@
     </button>`;
   }
 
+  function entryIconHTML(a) {
+    if (a.icon) return `<img class="entry-icon" src="${esc(a.icon)}" alt="" width="32" height="32">`;
+    if (a.known === false) return `<span class="entry-icon placeholder" aria-hidden="true">?</span>`;
+    return '';
+  }
+
   function entryToggle(a, on, path, opts = {}) {
-    const search = `${a.name} ${a.role || ''} ${a.desc || ''} ${a.defense ? a.defense.join(' ') : ''} ${a.id}`.toLowerCase();
-    return `<button type="button" class="entry ${on ? 'on' : ''} ${a.known === false ? 'unknown' : ''}"
+    const search = `${a.name} ${a.role || ''} ${a.set || ''} ${a.debut || ''} ${a.desc || ''} ${a.defense ? a.defense.join(' ') : ''} ${a.id}`.toLowerCase();
+    const title = opts.title || (a.known === false ? 'Hidden development slot' : (a.lore || a.desc || ''));
+    const core = `<button type="button" class="entry entry-toggle ${on ? 'on' : ''} ${a.known === false ? 'unknown' : ''}"
       data-action="toggle" data-path="${esc(path)}" aria-pressed="${on ? 'true' : 'false'}"
-      data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}">
+      data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}"
+      title="${esc(title)}">
+      ${entryIconHTML(a)}
       <span class="box" aria-hidden="true">✓</span>
       <span class="info">
         <span class="name">${esc(a.name)}</span>
-        <span class="meta">${esc(a.role || '')}${a.salvageValue ? ` · ${fmtMoney(a.salvageValue)}` : ''}</span>
+        <span class="meta">${esc(opts.meta || a.role || '')}${a.salvageValue ? ` · ${fmtMoney(a.salvageValue)}` : ''}</span>
       </span>
       <span class="id">#${a.id}</span>
     </button>`;
+    if (opts.info && a.known) {
+      return `<div class="entry-wrap">${core}<button type="button" class="entry-info" data-action="anim-info" data-id="${a.id}" title="Read the gallery description" aria-label="Details for ${esc(a.name)}">${icon('file')}</button></div>`;
+    }
+    return core;
   }
 
   function entryNumber(a, value, path, opts = {}) {
-    const search = `${a.name} ${a.role || ''} ${a.desc || ''} ${a.id}`.toLowerCase();
+    const search = `${a.name} ${a.role || ''} ${a.set || ''} ${a.debut || ''} ${a.desc || ''} ${a.id}`.toLowerCase();
     return `<div class="entry ${a.known === false ? 'unknown' : ''}" data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}">
+      ${entryIconHTML(a)}
       <span class="info">
         <span class="name">${esc(a.name)}</span>
         <span class="meta">${esc(a.role || '')}${opts.meta ? ` · ${opts.meta}` : ''}</span>
       </span>
-      <input class="num" type="number" data-path="${esc(path)}" data-type="number" value="${esc(value ?? 0)}" ${opts.min !== undefined ? `min="${opts.min}"` : ''} autocomplete="off">
+      <input class="num" type="number" data-path="${esc(path)}" data-type="number" value="${esc(numberInputValue(value ?? 0))}" ${opts.min !== undefined ? `min="${opts.min}"` : ''} autocomplete="off">
     </div>`;
   }
 
@@ -853,7 +893,7 @@
     rowLabels.forEach((row, ri) => {
       html += `<tr><td class="rowhead">${esc(row)}</td>`;
       colLabels.forEach((_, ci) => {
-        html += `<td><input type="number" min="${min}" data-path="${esc(path)}.${ri}.${ci}" data-type="number" value="${esc(valueOf(ri, ci) ?? 0)}" autocomplete="off"></td>`;
+        html += `<td><input type="number" min="${min}" data-path="${esc(path)}.${ri}.${ci}" data-type="number" value="${esc(numberInputValue(valueOf(ri, ci) ?? 0))}" autocomplete="off"></td>`;
       });
       html += '</tr>';
     });
@@ -866,25 +906,117 @@
      ========================================================================== */
 
   function applyFilter(gridId) {
-    const grid = document.querySelector(`.entries[data-grid="${gridId}"]`);
-    if (!grid) return;
+    const grids = document.querySelectorAll(`.entries[data-grid="${gridId}"], .trophy-grid[data-grid="${gridId}"], .upgrade-grid[data-grid="${gridId}"]`);
+    if (!grids.length) return;
     const f = state.filters[gridId] || { q: '', role: 'all' };
     const q = (f.q || '').trim().toLowerCase();
     let visible = 0;
-    grid.querySelectorAll('.entry').forEach(el => {
-      const hay = (el.dataset.search || '').toLowerCase();
-      let show = !q || hay.includes(q);
-      if (show && f.role === 'known') show = el.dataset.known === '1';
-      else if (show && f.role && f.role !== 'all' && f.role !== 'known') show = el.dataset.role === f.role;
-      el.classList.toggle('hidden', !show);
-      if (show) visible++;
+    grids.forEach(grid => {
+      let gridVisible = 0;
+      grid.querySelectorAll('.entry, .trophy-card, .upgrade-card').forEach(el => {
+        const hay = (el.dataset.search || '').toLowerCase();
+        let show = !q || hay.includes(q);
+        if (show && f.role === 'known') show = el.dataset.known === '1';
+        else if (show && f.role && f.role !== 'all' && f.role !== 'known') show = el.dataset.role === f.role;
+        el.classList.toggle('hidden', !show);
+        const wrap = el.closest('.entry-wrap');
+        if (wrap) wrap.classList.toggle('hidden', !show);
+        if (show) { visible++; gridVisible++; }
+      });
+      const block = grid.closest('.group-block');
+      if (block) block.classList.toggle('hidden', gridVisible === 0);
     });
     const count = document.querySelector(`[data-count-grid="${gridId}"]`);
     if (count) count.textContent = `${visible} shown`;
   }
 
   function applyAllFilters() {
-    document.querySelectorAll('.entries[data-grid]').forEach(grid => applyFilter(grid.dataset.grid));
+    const ids = new Set();
+    document.querySelectorAll('.entries[data-grid], .trophy-grid[data-grid], .upgrade-grid[data-grid]').forEach(grid => ids.add(grid.dataset.grid));
+    ids.forEach(applyFilter);
+  }
+
+  /* ==========================================================================
+     Animatronic grouping / details
+     ========================================================================== */
+
+  function animGroupFor(a, mode) {
+    if (mode === 'set') {
+      const hasSet = a.set && a.set !== 'None';
+      const label = hasSet ? a.set : (ROLE_LABEL[a.role] || a.role || 'Other');
+      const ix = hasSet ? ANIM_SET_ORDER.indexOf(a.set) : -1;
+      return { key: 'set:' + label, label, order: ix >= 0 ? ix : 100 + Math.max(0, ROLES.indexOf(a.role)), sub: hasSet ? a.role : '' };
+    }
+    if (mode === 'game') {
+      const label = a.debut || 'Unknown / unused';
+      return { key: 'game:' + label, label, order: (a.debutYear || 9999) * 1000, sub: '' };
+    }
+    const role = a.role || 'Other';
+    return { key: 'role:' + role, label: ROLE_LABEL[role] || role, order: Math.max(0, ROLES.indexOf(role)), sub: '' };
+  }
+
+  function buildAnimGroups(items, mode) {
+    const map = new Map();
+    items.forEach(a => {
+      const g = animGroupFor(a, mode);
+      if (!map.has(g.key)) map.set(g.key, { ...g, items: [] });
+      map.get(g.key).items.push(a);
+    });
+    return [...map.values()]
+      .sort((x, y) => (x.order - y.order) || x.label.localeCompare(y.label))
+      .map(g => ({ ...g, items: g.items.sort((a, b) => a.id - b.id) }));
+  }
+
+  function groupControlsHTML(showUnknown) {
+    const current = state.groupBy.animatronics || 'role';
+    const btn = (value, label) => `<button type="button" class="filter ${current === value ? 'active' : ''}" data-action="set-group" data-key="animatronics" data-value="${value}">${label}</button>`;
+    return `<div class="toolbar group-toolbar">
+      <span class="inline-note">Group by</span>
+      <div class="filters">${btn('role', 'Role')}${btn('set', 'Category')}${btn('game', 'Game')}</div>
+      ${showUnknown !== undefined ? `<label class="check-inline"><input type="checkbox" id="show-unknown" ${showUnknown ? 'checked' : ''}> Show ${META.hiddenAnimCount || 61} hidden dev slots</label>` : ''}
+    </div>`;
+  }
+
+  function groupedEntriesHTML(gridId, groups, renderItem, opts = {}) {
+    return groups.map(g => `<section class="group-block" data-group="${esc(g.key)}">
+      <div class="group-head">
+        <h3>${esc(g.label)}</h3>
+        <span class="group-count">${g.items.length}</span>
+        ${g.sub ? `<span class="group-sub">${esc(g.sub)}</span>` : ''}
+      </div>
+      <div class="${opts.trophy ? 'trophy-grid' : 'entries'} ${opts.wide ? 'wide' : ''}" data-grid="${esc(gridId)}">${g.items.map(renderItem).join('')}</div>
+    </section>`).join('');
+  }
+
+  function openAnimInfo(id) {
+    const a = ANIM_BY_ID.get(Number(id));
+    if (!a) return;
+    const tags = [a.role, a.set && a.set !== 'None' ? a.set : null, a.debut].filter(Boolean);
+    const rows = [
+      ['Gallery ID', `#${a.id}`],
+      ['Role', a.role],
+      ['Set', a.set && a.set !== 'None' ? a.set : '—'],
+      ['Debut', a.debut ? `${a.debut}${a.debutYear ? ` (${a.debutYear})` : ''}` : '—'],
+      ['Lethality', a.lethality || '—'],
+      ['Defense', a.defense && a.defense.length ? a.defense.join(', ') : '—'],
+      ['Salvage value', a.salvageValue ? fmtMoney(a.salvageValue) : '—'],
+      ['Gender', a.gender || '—']
+    ];
+    openInfo(a.name, tags.join(' · '), `<div class="anim-detail">
+      <div class="anim-detail-head">
+        ${a.icon ? `<img class="anim-detail-icon" src="${esc(a.icon)}" alt="">` : ''}
+        <div class="anim-detail-title">
+          <b>${esc(a.name)}</b>
+          <div class="chips">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">Gallery description</div>
+        <p class="inline-note">${esc(a.lore || a.desc || 'No description available.')}</p>
+      </div>
+      ${a.dev ? `<details class="disclosure"><summary>Developer notes</summary><div class="inner"><p class="inline-note">${esc(a.dev)}</p></div></details>` : ''}
+      <div class="kv-list mt-2">${rows.map(([k, v]) => `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('')}</div>
+    </div>`);
   }
 
   /* ==========================================================================
@@ -959,7 +1091,7 @@
           <div class="hero-copy">
             <span class="hero-kicker"><span class="led"></span> Local save tool · v${esc(VERSION_TAG.replace(/^_v?/, ''))}</span>
             <h1><span class="l1">FRICKBEARS 3</span><span class="l2">SAVE EDITOR</span></h1>
-            <p class="hero-sub">A no-nonsense editor for your <b>run saves</b>, <b>records</b> and <b>endless data</b>. Unlock the roster, fix your paycheck, skip the grind — right in your browser.</p>
+            <p class="hero-sub">Edit <b>run saves</b>, <b>records</b> and <b>endless data</b> in the browser. Changes are saved by downloading the file.</p>
             <div class="hero-badges">
               <span class="tag gold">.wario / .txt</span>
               <span class="tag green">100% local</span>
@@ -1044,7 +1176,7 @@
         <footer class="footer">
           <div class="fcol">
             <b>Frickbear Editor v${APP_VERSION}</b>
-            <span>Unofficial fan-made save editor for Frickbears 3 v2.0.0. Not affiliated with 4LD, Scott Cawthon or the Frickbears team. Data tables were extracted from the game's own data.win.</span>
+            <span>Unofficial fan-made save editor for Frickbears 3 v2.0.0. Not affiliated with 4LD, Scott Cawthon or the Frickbears team. Data tables were read from data.win.</span>
           </div>
           <div class="fcol">
             <b>Privacy</b>
@@ -1082,7 +1214,7 @@
         { page: 'animatronics', label: 'Animatronics', icon: 'user' },
         { page: 'upgrades', label: 'Upgrades', icon: 'upgrade' },
         { page: 'minigames', label: 'Minigames', icon: 'gamepad' },
-        { page: 'trophies', label: 'Trophies', icon: 'trophy' },
+        { page: 'trophies', label: 'Achievements', icon: 'trophy' },
         { page: 'challenges', label: 'Challenges', icon: 'list' }
       ]},
       { section: 'Extras', items: [
@@ -1105,7 +1237,7 @@
 
   const PAGE_TITLES = {
     overview: 'Overview', run: 'Run state', salvages: 'Salvages', upgrades: 'Upgrades', shuffle: 'Shuffle data',
-    progression: 'Progression', animatronics: 'Animatronics', minigames: 'Minigames', trophies: 'Trophies',
+    progression: 'Progression', animatronics: 'Animatronics', minigames: 'Minigames', trophies: 'Achievements',
     challenges: 'Challenges', guards: 'Guards', skins: 'Skins & stickers', stats: 'Endings & stats',
     settings: 'Settings', raw: 'Raw JSON', inventory: 'Inventory'
   };
@@ -1223,7 +1355,7 @@
     if (num(d._Guard) >= META.guards.length) guardOptions.push({ value: d._Guard, label: `Guard #${d._Guard}` });
     const roomOptions = ROOMS.map(r => ({ value: r.id, label: `${r.name} (#${r.id})` }));
 
-    return `${pageHead('Run save · Run state', 'Run state', 'Core values stored in the current run save. Changes are written into the JSON exactly as shown.')}
+    return `${pageHead('Run save · Run state', 'Run state', 'Core values stored in the current run save. Changes are written back to the JSON.')}
       <div class="section">${panel('Night & route', 'What the game reads on “Continue”', `
         <div class="fields cols-3">
           ${field('Night', '_Night', d._Night, { type: 'select', options: nightOptions, coerce: 'night', hint: 'Night 6 is the boss night. Custom is used by boss rematches.' })}
@@ -1293,6 +1425,7 @@
       const u = UPGRADE_BY_ID.get(num(id));
       return `<div class="row-item">
         <span class="idx">#${esc(id)}</span>
+        ${u && u.icon ? `<img class="upgrade-icon" src="${esc(u.icon)}" alt="">` : ''}
         <div class="body">
           <div class="title">${u ? esc(u.name) : `Upgrade #${esc(id)}`} ${u && u.price ? `<span class="tag gold">${fmtInt(u.price)} tokens</span>` : ''}</div>
           <div class="desc">${u ? esc(u.desc) : 'Unknown upgrade id.'}</div>
@@ -1301,7 +1434,7 @@
       </div>`;
     }).join('');
 
-    return `${pageHead('Run save · Upgrades', 'Current run upgrades', 'Upgrades owned during this run. These are consumed/applied by the game on continue.')}
+    return `${pageHead('Run save · Upgrades', 'Current run upgrades', 'Upgrades owned during this run. These are read by the game when continuing.')}
       <div class="section">${panel(`Owned upgrades (${ids.length})`, 'Stored in _Upgrades', `
         ${ids.length ? `<div class="rows">${rows}</div>` : emptyState('No upgrades owned in this run.')}
         <div class="btn-row mt-2">
@@ -1394,7 +1527,7 @@
           <div class="btn-row">
             ${bulkButton('Unlock all animatronics', 'rec-unlock-anim', { cls: 'btn-gold' })}
             ${bulkButton('Unlock all minigames', 'rec-unlock-minigames')}
-            ${bulkButton('Unlock all trophies', 'rec-unlock-trophies')}
+            ${bulkButton('Unlock all achievements', 'rec-unlock-trophies')}
             ${bulkButton('Complete all challenges', 'rec-complete-challenges')}
             ${bulkButton('Unlock all guards', 'rec-unlock-guards')}
             ${bulkButton('Unlock all upgrades', 'rec-unlock-upgrades')}
@@ -1474,15 +1607,26 @@
     const deaths = d._DeathRecord || [];
     const salvages = d._SalvageRecord || [];
     const gridId = 'anim-' + tab;
+    const showUnknown = state.showUnknown;
+    const groupMode = state.groupBy.animatronics || 'role';
+    const pool = (tab === 'pages' && showUnknown) ? ANIM : KNOWN_ANIM;
+    const groups = buildAnimGroups(pool, groupMode);
 
-    let items;
-    if (tab === 'pages') items = ANIM.map(a => entryToggle(a, !!current[a.id], `_UnlockedAnimatronics.${a.id}`));
-    else if (tab === 'deaths') items = ANIM.map(a => entryNumber(a, deaths[a.id] ?? 0, `_DeathRecord.${a.id}`, { min: 0, meta: 'deaths' }));
-    else items = ANIM.map(a => entryNumber(a, salvages[a.id] ?? 0, `_SalvageRecord.${a.id}`, { min: 0, meta: 'salvages' }));
+    let renderItem;
+    if (tab === 'pages') {
+      renderItem = (a) => entryToggle(a, !!current[a.id], `_UnlockedAnimatronics.${a.id}`, {
+        info: true,
+        meta: `${a.role}${a.set && a.set !== 'None' ? ` · ${a.set}` : ''}`
+      });
+    } else if (tab === 'deaths') {
+      renderItem = (a) => entryNumber(a, deaths[a.id] ?? 0, `_DeathRecord.${a.id}`, { min: 0, meta: 'deaths' });
+    } else {
+      renderItem = (a) => entryNumber(a, salvages[a.id] ?? 0, `_SalvageRecord.${a.id}`, { min: 0, meta: 'salvages' });
+    }
 
     const titles = { pages: 'Gallery pages', deaths: 'Death record', salvages: 'Salvage record' };
     const subs = {
-      pages: 'Unlocked character pages in Extras. 202 slots exist; some are placeholders or hidden story entries.',
+      pages: 'Unlocked character pages. Use the info button on a card to read its gallery description. Undescribed development slots are hidden by default.',
       deaths: 'Permanent number of times each character has killed you. Shown in Extras → Statistics.',
       salvages: 'Permanent number of times each character has been successfully salvaged.'
     };
@@ -1492,24 +1636,43 @@
         ? `${bulkButton('Clear all deaths', 'rec-clear-deaths', { cls: 'btn-danger' })}`
         : `${bulkButton('Clear all salvages', 'rec-clear-salvage-record', { cls: 'btn-danger' })}${bulkButton('Set all to 1', 'rec-salvage-one')}`;
 
-    return `${pageHead('Records · Collection', 'Animatronics', 'Every gallery page, death counter and salvage counter in the permanent records.')}
+    const toolbar = gridToolbar(gridId, `Search ${tab === 'pages' ? 'animatronics' : tab}…`, true)
+      + groupControlsHTML(tab === 'pages' ? showUnknown : undefined);
+
+    return `${pageHead('Records · Collection', 'Animatronics', 'Gallery pages, death counters and salvage counters from the records file.')}
       ${tabsHTML('animatronics', tab, [['pages', 'Gallery pages'], ['deaths', 'Death record'], ['salvages', 'Salvage record']])}
-      <div class="section">${panel(titles[tab], subs[tab], gridToolbar(gridId, `Search ${tab === 'pages' ? 'animatronics' : tab}…`, true) + `<div class="entries" data-grid="${gridId}">${items.join('')}</div>`, actions)}</div>
-      <div class="section">${panel('Notes', 'How these arrays are used', `<div class="kv-list">
-        <div class="kv"><span class="k">Gallery slots</span><span class="v">202 (index 0–201)</span></div>
-        <div class="kv"><span class="k">Known/described slots</span><span class="v">${ANIM.filter(a => a.known).length}</span></div>
+      <div class="section">${panel(titles[tab], subs[tab], toolbar + groupedEntriesHTML(gridId, groups, renderItem), actions)}</div>
+      <div class="section">${panel('Roster notes', 'Why some slots are hidden', `<div class="kv-list">
+        <div class="kv"><span class="k">Gallery array slots</span><span class="v">202 (index 0–201)</span></div>
+        <div class="kv"><span class="k">Described / used slots</span><span class="v">${KNOWN_ANIM.length}</span></div>
+        <div class="kv"><span class="k">Hidden development slots</span><span class="v">${META.hiddenAnimCount || (ANIM.length - KNOWN_ANIM.length)}</span></div>
         <div class="kv"><span class="k">Base game enemies</span><span class="v">87 (index 0–86)</span></div>
         <div class="kv"><span class="k">Unlocked pages</span><span class="v">${computeStats(f).counters.pages}</span></div>
-      </div>`)}</div>
+      </div>
+      <p class="inline-note mt-2">Slots with no description are skipped by the gallery, so the 61 undescribed entries are hidden by default. They are placeholder/development slots; use the toggle above to show them.</p>`)}</div>
     `;
+  }
+
+  function upgradeCardHTML(u, on) {
+    const search = `${u.name} ${u.desc} ${u.price || ''} ${u.id}`.toLowerCase();
+    return `<button type="button" class="upgrade-card ${on ? 'on' : ''}"
+      data-action="toggle" data-path="_UpgradeRecord.${u.id}" aria-pressed="${on ? 'true' : 'false'}"
+      data-search="${esc(search)}" data-role="Upgrade" data-known="1" title="${esc(u.desc || u.name)}">
+      ${u.icon ? `<img class="upgrade-card-icon" src="${esc(u.icon)}" alt="" width="44" height="44">` : '<span class="upgrade-card-icon placeholder">?</span>'}
+      <span class="upgrade-card-body">
+        <span class="upgrade-card-name"><span>${esc(u.name)}</span>${u.price ? `<span class="tag gold">${fmtInt(u.price)} tokens</span>` : ''}</span>
+        <span class="upgrade-card-desc">${esc(u.desc || 'No description available.')}</span>
+      </span>
+      <span class="trophy-check" aria-hidden="true">✓</span>
+    </button>`;
   }
 
   function pageUpgradesRecords(f) {
     const d = f.data;
     const arr = d._UpgradeRecord || [];
-    const items = UPGRADES.map(u => entryToggle({ id: u.id, name: u.name, desc: u.desc, role: 'Other', known: true, salvageValue: null }, !!arr[u.id], `_UpgradeRecord.${u.id}`));
-    return `${pageHead('Records · Collection', 'Upgrades', 'Permanent “owned at least once” flags for every upgrade in the game.')}
-      <div class="section">${panel('Upgrade record', `${countTruthy(arr)} of ${UPGRADES.length} unlocked`, gridToolbar('upg-rec', 'Search upgrades…', false) + `<div class="entries wide" data-grid="upg-rec">${items.join('')}</div>`,
+    const cards = UPGRADES.map(u => upgradeCardHTML(u, !!arr[u.id]));
+    return `${pageHead('Records · Collection', 'Upgrades', 'Every upgrade in the records file, with its icon, description and price.')}
+      <div class="section">${panel('Upgrade record', `<span data-counter="upgrades">${countTruthy(arr)}/${UPGRADES.length}</span> unlocked`, gridToolbar('upg-rec', 'Search upgrades by name or description…', false) + `<div class="upgrade-grid" data-grid="upg-rec">${cards.join('')}</div>`,
         `${bulkButton('Unlock all', 'rec-unlock-upgrades', { cls: 'btn-gold' })}${bulkButton('Lock all', 'rec-lock-upgrades', { cls: 'btn-danger' })}`)}</div>
     `;
   }
@@ -1519,34 +1682,87 @@
     const unlocked = d._UnlockedMinigames || [];
     const tokens = d._TokensPerMinigame || [];
     const scores = d._HiScoresOverall || [];
-    const slots = range(30);
-    const items = slots.map(i => {
-      const known = MINIGAME_BY_ID.get(i);
-      const a = { id: i, name: known ? known.name : `Reserved slot #${i}`, desc: known ? known.desc : '', role: known ? 'Other' : 'Other', known: !!known };
-      return entryToggle(a, !!unlocked[i], `_UnlockedMinigames.${i}`);
-    });
-    const tokenFields = slots.map(i => field(MINIGAME_BY_ID.get(i)?.name || `Slot #${i}`, `_TokensPerMinigame.${i}`, tokens[i] ?? 0, { min: 0, step: '1' })).join('');
-    const scoreFields = slots.map(i => field(MINIGAME_BY_ID.get(i)?.name || `Slot #${i}`, `_HiScoresOverall.${i}`, scores[i] ?? 0, { min: 0, step: '0.1', hint: MINIGAME_BY_ID.get(i)?.timer ? 'Timer-based score' : '' })).join('');
 
-    return `${pageHead('Records · Collection', 'Minigames', 'Cartridge unlocks, token totals and personal bests for each minigame slot.')}
-      <div class="section">${panel('Unlocked minigames', `${computeStats(f).counters.minigames} unlocked`, gridToolbar('minigames', 'Search minigames…', false) + `<div class="entries" data-grid="minigames">${items.join('')}</div>`,
+    const groups = MINI_CATS.map(cat => ({
+      ...cat,
+      items: cat.ids.map(id => MINIGAME_BY_ID.get(id)).filter(Boolean)
+    }));
+    const unlockedHTML = groups.map(g => `<section class="group-block">
+      <div class="group-head"><h3>${esc(g.name)}</h3><span class="group-count" data-mini-cat="${esc(g.id)}">${g.items.filter(m => !!unlocked[m.id]).length}/${g.items.length}</span></div>
+      <div class="entries" data-grid="minigames">${g.items.map(m => entryToggle(
+        { ...m, role: g.name, known: true },
+        !!unlocked[m.id],
+        `_UnlockedMinigames.${m.id}`,
+        { meta: `${g.name}${m.timer ? ' · timer-based' : ''}` }
+      )).join('')}</div>
+    </section>`).join('');
+
+    const tokenFields = MINIGAMES.map(m => field(m.name, `_TokensPerMinigame.${m.id}`, tokens[m.id] ?? 0, { min: 0, step: '1' })).join('');
+    const scoreFields = MINIGAMES.map(m => field(m.name, `_HiScoresOverall.${m.id}`, scores[m.id] ?? 0, { min: 0, step: '0.1', hint: m.timer ? 'Timer-based score' : '' })).join('');
+
+    return `${pageHead('Records · Collection', 'Minigames', 'Cartridge unlocks, token totals and personal bests, grouped by how each game is obtained.')}
+      <div class="section">${panel('Unlocked minigames', `<span data-counter="minigames">${computeStats(f).counters.minigames}</span> unlocked`, gridToolbar('minigames', 'Search minigames…', false) + unlockedHTML,
         `${bulkButton('Unlock all', 'rec-unlock-minigames', { cls: 'btn-gold' })}${bulkButton('Lock all', 'rec-lock-minigames', { cls: 'btn-danger' })}`)}</div>
       <div class="split section">
         <div>${panel('Tokens earned', 'Per minigame (best/total as stored)', `<div class="fields cols-2">${tokenFields}</div>`, `${bulkButton('Max tokens', 'rec-max-tokens')}${bulkButton('Reset', 'rec-clear-tokens', { cls: 'btn-danger' })}`)}</div>
         <div>${panel('High scores', 'Raw score values', `<div class="fields cols-2">${scoreFields}</div>`, `${bulkButton('Max scores', 'rec-max-scores')}${bulkButton('Reset', 'rec-clear-scores', { cls: 'btn-danger' })}`)}</div>
       </div>
-      <div class="section">${panel('Slots 16–29', 'Reserved / future minigame slots', `<p class="inline-note">Only slots 0–15 correspond to real minigames in v2.0.0. The records file still allocates 30 entries; slots 16–29 are unused by the game.</p>`)}</div>
+      <div class="section">${panel('Slot notes', 'About the 30-entry arrays', `<p class="inline-note">Only slots <b>0–15</b> are used in v2.0.0. The records file still allocates 30 entries; slots 16–29 are unused and are hidden here. The four groups are starter games, arcade cabinets, shop cartridges and bonus cartridges.</p>`)}</div>
     `;
+  }
+
+  function trophyGamemode(t) {
+    if (t.gamemode === 0) return "Frickbear's 3";
+    if (t.gamemode === 1) return 'Four Layers Down';
+    return 'General';
+  }
+
+  function trophyCardHTML(t, on) {
+    const type = TROPHY_TYPE_BY_ID.get(t.type) || { name: t.typeName || 'Trophy', color: '#ffc857' };
+    const search = `${t.name} ${t.desc} ${type.name} ${trophyGamemode(t)} ${t.id}`.toLowerCase();
+    return `<button type="button" class="trophy-card ${on ? 'on' : ''}"
+      data-action="toggle" data-path="_UnlockedTrophies.${t.id}" aria-pressed="${on ? 'true' : 'false'}"
+      data-search="${esc(search)}" data-role="${esc(type.name)}" data-known="1" title="${esc(t.desc || t.name)}">
+      <span class="trophy-art">
+        <img src="${esc(t.icon)}" alt="" width="48" height="48">
+        <span class="trophy-check" aria-hidden="true">✓</span>
+      </span>
+      <span class="trophy-copy">
+        <span class="trophy-name">${esc(t.name)}</span>
+        <span class="trophy-desc">${esc(t.desc || 'No description available.')}</span>
+        <span class="trophy-meta">
+          <span class="tag gem-tag" style="--gem:${esc(type.color)}">${esc(type.name)}</span>
+          <span class="tag">${esc(trophyGamemode(t))}</span>
+          ${t.display ? '' : '<span class="tag pink">Secret</span>'}
+        </span>
+      </span>
+    </button>`;
   }
 
   function pageTrophies(f) {
     const d = f.data;
     const arr = d._UnlockedTrophies || [];
-    const items = TROPHIES.map(t => entryToggle({ id: t.id, name: t.name, desc: '', role: 'Other', known: true }, !!arr[t.id], `_UnlockedTrophies.${t.id}`));
-    return `${pageHead('Records · Collection', 'Trophies', 'All 63 trophy flags, with their real in-game names.')}
-      <div class="section">${panel('Trophies', `${countTruthy(arr)} of ${TROPHIES.length} unlocked`, gridToolbar('trophies', 'Search trophies…', false) + `<div class="entries wide" data-grid="trophies">${items.join('')}</div>`,
+    const groups = TROPHY_TYPES.map(type => ({
+      type,
+      items: TROPHIES.filter(t => t.type === type.id)
+    })).filter(g => g.items.length);
+
+    const groupHTML = groups.map(({ type, items }) => {
+      const got = items.filter(t => !!arr[t.id]).length;
+      return `<section class="group-block">
+        <div class="group-head">
+          <h3><span class="gem" style="--gem:${esc(type.color)}"></span>${esc(type.name)}</h3>
+          <span class="group-count" data-trophy-type="${type.id}">${got}/${items.length}</span>
+          <span class="group-sub">${esc(type.hint || '')}</span>
+        </div>
+        <div class="trophy-grid" data-grid="trophies">${items.map(t => trophyCardHTML(t, !!arr[t.id])).join('')}</div>
+      </section>`;
+    }).join('');
+
+    return `${pageHead('Records · Collection', 'Achievements', 'All 63 trophies grouped by gem category, in the same order as the Extras menu.')}
+      <div class="section">${panel('Trophies', `<span data-counter="trophies">${countTruthy(arr)}/${TROPHIES.length}</span> unlocked`, gridToolbar('trophies', 'Search trophies by name or description…', false) + groupHTML,
         `${bulkButton('Unlock all', 'rec-unlock-trophies', { cls: 'btn-gold' })}${bulkButton('Lock all', 'rec-lock-trophies', { cls: 'btn-danger' })}`)}</div>
-      <div class="section">${panel('Notes', '', `<p class="inline-note">Trophy IDs 42–46 and 61–62 are special completion trophies and are excluded from the “regular trophies” completion counter by the game. Unlocking them directly is still allowed.</p>`)}</div>
+      <div class="section">${panel('How the game orders them', 'Gem categories', `<p class="inline-note">The Extras menu sorts by gem type (Ruby → Bloodstone) and then by internal ID. <b>Bloodstone</b> trophies are normally hidden until unlocked; this editor shows them so they can be edited. Descriptions marked <b>Secret</b> are hidden in-game until earned.</p>`)}</div>
     `;
   }
 
@@ -1584,14 +1800,15 @@
     const stateOptions = META.guardStates.map((name, i) => ({ value: i, label: name }));
     const items = range(30).map(i => {
       const name = META.guards[i] || `Addon guard slot #${i}`;
-      const a = { id: i, name, desc: '', role: 'Guard', known: i < 21 };
+      const ga = ANIM_BY_ID.get(159 + i);
       return `<div class="entry ${num(arr[i]) > 0 ? 'on' : ''}" data-search="${esc((name + ' ' + i).toLowerCase())}" data-role="Guard" data-known="${i < 21 ? 1 : 0}">
+        ${ga ? entryIconHTML(ga) : ''}
         <span class="info"><span class="name">${esc(name)}</span><span class="meta">Guard #${i}${i < 21 ? '' : ' · addon slot'}</span></span>
         <span class="pick"><select data-path="_UnlockedGuards.${i}" data-type="select" data-coerce="number">${optionList(stateOptions, arr[i] ?? 0)}</select></span>
       </div>`;
     });
     return `${pageHead('Records · Extras', 'Guards', 'Four Layers Down guard unlocks. State 2 is the “Funny” costume, 3 means both normal and funny are available.')}
-      <div class="section">${panel('Guard roster', `${computeStats(f).counters.guards} of 21 unlocked`, gridToolbar('guards', 'Search guards…', false) + `<div class="entries wide" data-grid="guards">${items.join('')}</div>`,
+      <div class="section">${panel('Guard roster', `<span data-counter="guards">${computeStats(f).counters.guards}</span> unlocked`, gridToolbar('guards', 'Search guards…', false) + `<div class="entries wide" data-grid="guards">${items.join('')}</div>`,
         `${bulkButton('Unlock all', 'rec-unlock-guards', { cls: 'btn-gold' })}${bulkButton('Lock all', 'rec-lock-guards', { cls: 'btn-danger' })}`)}</div>
       <div class="section">${panel('Runs attempted & won', '21 guards × 5 difficulties', `
         <details class="disclosure"><summary>Runs attempted</summary><div class="inner">${matrixHTML({
@@ -1615,13 +1832,15 @@
     const skins = d._Skins || [];
     const stickers = d._EndlessStickers || [];
     const guardStickers = d._EndlessGuardStickers || [];
-    const items = ANIM.map(a => `<div class="entry ${a.known === false ? 'unknown' : ''}" data-search="${esc((a.name + ' ' + a.role + ' ' + a.id).toLowerCase())}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}">
+    const items = KNOWN_ANIM.map(a => `<div class="entry" data-search="${esc((a.name + ' ' + a.role + ' ' + (a.set || '') + ' ' + a.id).toLowerCase())}" data-role="${esc(a.role || 'Other')}" data-known="1">
+      ${entryIconHTML(a)}
       <span class="info"><span class="name">${esc(a.name)}</span><span class="meta">${esc(a.role || '')} · default = -1</span></span>
       <input class="num" type="number" min="-1" data-path="_Skins.${a.id}" data-type="number" value="${esc(skins[a.id] ?? -1)}" autocomplete="off">
     </div>`);
 
     const stickerOptions = [{ value: -1, label: 'None' }, ...range(5).map(i => ({ value: i, label: `Difficulty ${i}` }))];
-    const stickerItems = ANIM.filter(a => a.id <= 86 || a.known).map(a => `<div class="entry ${num(stickers[a.id], -1) > -1 ? 'on' : ''}" data-search="${esc((a.name + ' ' + a.role).toLowerCase())}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}">
+    const stickerItems = KNOWN_ANIM.map(a => `<div class="entry ${num(stickers[a.id], -1) > -1 ? 'on' : ''}" data-search="${esc((a.name + ' ' + a.role + ' ' + (a.set || '')).toLowerCase())}" data-role="${esc(a.role || 'Other')}" data-known="1">
+      ${entryIconHTML(a)}
       <span class="info"><span class="name">${esc(a.name)}</span><span class="meta">Endless sticker level</span></span>
       <span class="pick"><select data-path="_EndlessStickers.${a.id}" data-type="select" data-coerce="number">${optionList(stickerOptions, stickers[a.id] ?? -1)}</select></span>
     </div>`);
@@ -1639,7 +1858,7 @@
       <div class="btn-row mt-2">${bulkButton('Reset all skins to default', 'rec-reset-skins', { cls: 'btn-danger' })}</div>
       <p class="inline-note mt-2">Skin IDs are numeric folder indices from <code>%LOCALAPPDATA%/Frickbears3/skins</code>, starting at 0. -1 means the default skin. Office skins use the <code>offices</code> folder.</p>`)}</div>
 
-      <div class="section">${panel('Character skins', `${len(skins)} slots`, gridToolbar('skins', 'Search characters…', true) + `<div class="entries" data-grid="skins">${items.join('')}</div>`)}</div>
+      <div class="section">${panel('Character skins', `${KNOWN_ANIM.length} named character slots`, gridToolbar('skins', 'Search characters…', true) + `<div class="entries" data-grid="skins">${items.join('')}</div>`, '', { tight: true })}</div>
 
       <div class="section">${panel('Endless stickers', 'Character sticker levels 0–4', `
         <div class="btn-row">${bulkButton('Max all stickers', 'rec-max-stickers', { cls: 'btn-gold' })}${bulkButton('Clear all stickers', 'rec-clear-stickers', { cls: 'btn-danger' })}</div>
@@ -2029,9 +2248,9 @@
         case 'run-reset-phonecalls': if (d._ShuffleData) d._ShuffleData.PhoneCalls = (META.defaultPhoneCalls || []).slice(); break;
 
         /* records */
-        case 'rec-unlock-anim': d._UnlockedAnimatronics = range(202).map(() => true); break;
+        case 'rec-unlock-anim': d._UnlockedAnimatronics = range(202).map(i => KNOWN_ANIM_IDS.has(i)); break;
         case 'rec-lock-anim': d._UnlockedAnimatronics = range(202).map(() => false); break;
-        case 'rec-unlock-minigames': d._UnlockedMinigames = range(Math.max(30, len(d._UnlockedMinigames))).map(() => true); break;
+        case 'rec-unlock-minigames': d._UnlockedMinigames = range(Math.max(30, len(d._UnlockedMinigames))).map(i => i < 16 || !!d._UnlockedMinigames?.[i]); break;
         case 'rec-lock-minigames': d._UnlockedMinigames = range(Math.max(30, len(d._UnlockedMinigames))).map(() => false); break;
         case 'rec-unlock-trophies': d._UnlockedTrophies = range(63).map(() => true); break;
         case 'rec-lock-trophies': d._UnlockedTrophies = range(63).map(() => false); break;
@@ -2082,8 +2301,8 @@
           break;
         case 'rec-clear-heardcalls': d._ShuffleCallsHeard = []; break;
         case 'rec-unlock-all': {
-          d._UnlockedAnimatronics = range(202).map(() => true);
-          d._UnlockedMinigames = range(Math.max(30, len(d._UnlockedMinigames))).map(() => true);
+          d._UnlockedAnimatronics = range(202).map(i => KNOWN_ANIM_IDS.has(i));
+          d._UnlockedMinigames = range(Math.max(30, len(d._UnlockedMinigames))).map(i => i < 16 || !!d._UnlockedMinigames?.[i]);
           d._UnlockedTrophies = range(63).map(() => true);
           d._ClearedChallenges = range(Math.max(50, len(d._ClearedChallenges))).map(i => (i < 44 ? 3 : 0));
           d._UnlockedGuards = range(Math.max(30, len(d._UnlockedGuards))).map(i => (i < 21 ? 3 : 1));
@@ -2182,6 +2401,7 @@
             <div class="toolbar"><div class="search">${icon('search')}<input type="search" data-picker-search placeholder="Search…" autocomplete="off"></div><span class="count" id="picker-count">${m.selected.size} selected</span></div>
             <div class="picker-list" id="picker-list">
               ${m.items.map(item => `<div class="picker-item ${m.selected.has(item.id) ? 'on' : ''}" data-action="picker-toggle" data-id="${item.id}" data-search="${esc((item.name + ' ' + (item.desc || '') + ' ' + item.id + ' ' + (item.meta || '')).toLowerCase())}">
+                ${item.icon ? `<img class="picker-icon" src="${esc(item.icon)}" alt="">` : ''}
                 <span class="pbox">✓</span>
                 <span class="pinfo"><span class="pname">${esc(item.name)}</span><span class="pdesc">${esc(item.desc || item.meta || '')}</span></span>
                 <span class="pid">#${item.id}</span>
@@ -2224,11 +2444,11 @@
   }
 
   function pickerItems(kind) {
-    if (kind === 'upgrades') return UPGRADES.map(u => ({ id: u.id, name: u.name, desc: u.desc, meta: u.price ? `${u.price} tokens` : '' }));
-    if (kind === 'salvages') return ANIM.map(a => ({ id: a.id, name: a.name, desc: a.desc || a.role, meta: a.role }));
+    if (kind === 'upgrades') return UPGRADES.map(u => ({ id: u.id, name: u.name, desc: u.desc, icon: u.icon, meta: u.price ? `${u.price} tokens` : '' }));
+    if (kind === 'salvages') return KNOWN_ANIM.map(a => ({ id: a.id, name: a.name, desc: a.desc || a.lore || a.role, meta: `${a.role}${a.set && a.set !== 'None' ? ` · ${a.set}` : ''}` }));
     if (kind === 'phonecalls') return PHONE_CALLS.map(p => ({ id: p.id, name: p.name, desc: 'Phone call voice asset', meta: '' }));
     if (kind === 'heardcalls') return PHONE_CALLS.map(p => ({ id: p.id, name: p.name, desc: 'Shuffle call', meta: '' }));
-    if (kind === 'whacked') return ANIM.filter(a => ['Enemy', 'Boss', 'Jumpscarer'].includes(a.role)).map(a => ({ id: a.id, name: a.name, desc: a.desc || a.role, meta: a.role }));
+    if (kind === 'whacked') return KNOWN_ANIM.filter(a => ['Enemy', 'Boss', 'Jumpscarer'].includes(a.role)).map(a => ({ id: a.id, name: a.name, desc: a.desc || a.lore || a.role, meta: a.role }));
     if (kind === 'consumables') return CONSUMABLES.map(c => ({ id: c.id, name: c.name, desc: c.desc, meta: c.price ? `${c.price} tokens` : '' }));
     return [];
   }
@@ -2597,6 +2817,11 @@
       case 'undo': if (f) undo(f); return;
       case 'redo': if (f) redo(f); return;
       case 'open-picker': if (f) openPickerFor(f, el.dataset.picker); return;
+      case 'anim-info': openAnimInfo(el.dataset.id); return;
+      case 'set-group':
+        state.groupBy[el.dataset.key || 'animatronics'] = el.dataset.value;
+        renderApp({ preserveScroll: true });
+        return;
       case 'picker-toggle': {
         const m = state.modal;
         if (!m || m.type !== 'picker') return;
@@ -2771,7 +2996,7 @@
         return;
       case 'about':
         openInfo('About Frickbear Editor', `v${APP_VERSION} · unofficial fan tool`, `<div class="stack">
-          <p class="inline-note">A local-only save editor for <b>Frickbears 3 v2.0.0</b>. All game labels, upgrade names, trophy titles and challenge presets were extracted from the game's own <code>data.win</code> (GameMaker bytecode, decompiled with UndertaleModTool).</p>
+          <p class="inline-note">A local-only save editor for <b>Frickbears 3 v2.0.0</b>. Labels and IDs were read from <code>data.win</code> (GameMaker bytecode, decompiled with UndertaleModTool).</p>
           <p class="inline-note">Your save is parsed and edited in this browser tab. It is never uploaded. Downloads are generated with the browser's Blob API and include the trailing NUL byte the game expects.</p>
           <p class="inline-note"><b>Credits:</b> Frickbears 3 by 4LD. Pixel Operator font by Jayvee Enaguas (CC0). UndertaleModTool / Underanalyzer for decompilation. This tool is not affiliated with or endorsed by the Frickbears team.</p>
           <p class="inline-note"><b>Reminder:</b> always keep a copy of your original save files.</p>
@@ -2806,6 +3031,12 @@
     if (el.id === 'raw-json') {
       const meta = $('#raw-meta');
       if (meta) meta.textContent = `${fmtInt(el.value.length)} characters`;
+      return;
+    }
+
+    if (el.id === 'show-unknown') {
+      state.showUnknown = !!el.checked;
+      renderApp({ preserveScroll: true });
       return;
     }
 
