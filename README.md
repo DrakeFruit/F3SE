@@ -1,6 +1,6 @@
 # Frickbear Editor
 
-Unofficial, fully local save editor for **Frickbears 3 v2.0.0** (`_v2-0-0`).
+Unofficial, fully local save editor for **Frickbears 3 v2.2.1** (save files still use the `_v2-0-0` suffix).
 
 Everything runs in the browser. Save files are never uploaded anywhere.
 
@@ -37,13 +37,16 @@ Features:
 - **Minigames** are split into starter, arcade cabinet, shop and bonus cartridge groups, with menu icons.
 - The 61 undescribed `UNKNOWN` development slots are hidden by default. A toggle reveals them if you need to inspect the raw array.
 - **Upgrades** show their icon, description and price in both the run editor and the records editor.
+- **Endless data** uses the inventory shapes expected by the game: cartridges are minigame ID lists, consumables are `{ Uses, ID }` objects, and repeat-prevention upgrades are `{ Duration, ID }` objects. Invalid old shapes are detected and can be repaired without losing values.
+- **New in 2.2.1:** DJ Music Man, Ralph (the Fazbear Helpline character), Foxy.EXE and Endoplush are included with their own icons, descriptions and gallery entries. The base roster is now 91 characters.
+- The 2.2.1 challenge presets, phone-call pool and room list are included. Older phone-call IDs are remapped by name on load, and older shuffle pools can be updated from the Shuffle data page.
 - Bulk actions: unlock everything, max tokens/scores, complete challenges, complete salvage flags, max stickers, and more.
 - Filters and search on large grids, with group-aware filtering.
 - Undo/redo (`Ctrl+Z` / `Ctrl+Shift+Z`), session restore, and `Ctrl+S` to download.
 - Readable settings (graphics/audio/gameplay/keybinds) and key capture.
 - Raw JSON tab with validation and formatting.
-- Templates to create fresh v2.0.0 run, records or endless files.
-- Automatically detects older saves and offers to add missing v2.0.0 fields.
+- Templates to create fresh v2.2.1 run, records or endless files.
+- Automatically detects older saves and offers to add missing fields.
 
 ---
 
@@ -66,7 +69,7 @@ The editor appends the trailing NUL byte the game's `buffer_string` expects. Exi
 
 - The editor does not add a checksum or signature because the game does not use one; it reads plain JSON via `json_parse`.
 - Some values are recalculated by the game (for example completion trophies when visiting Extras). Unlocking a gallery page does not retroactively grant its trophy.
-- A few gallery slots (`87–117`, `144–153`, `180–199`) have no descriptions in the game data, so they are shown as `Unknown #<id>`.
+- The 57 unused gallery slots (`91–117`, `144–153`, `180–199`) have no descriptions in the game data and are hidden by default.
 - Skins are custom folder indices from the game's `skins` directory; `-1` means default.
 - This is a fan tool. Back up first.
 

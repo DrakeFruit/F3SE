@@ -14,12 +14,14 @@
 
   const META = DATA.meta;
   const VERSION_TAG = META.version || '_v2-0-0';
+  const GAME_VERSION = META.gameVersion || '2.2.1';
   const STORAGE_KEY = 'frickbear-editor:v1';
   const APP_VERSION = '1.0.0';
 
   const ANIM = DATA.animatronics;
   const ANIM_BY_ID = new Map(ANIM.map(a => [a.id, a]));
   const KNOWN_ANIM = ANIM.filter(a => a.known);
+  const BASE_ANIM = META.baseAnimCount || 91;
   const KNOWN_ANIM_IDS = new Set(KNOWN_ANIM.map(a => a.id));
   const UPGRADES = DATA.upgrades;
   const UPGRADE_BY_ID = new Map(UPGRADES.map(u => [u.id, u]));
@@ -36,6 +38,10 @@
   const CONSUMABLE_BY_ID = new Map(CONSUMABLES.map(c => [c.id, c]));
   const PHONE_CALLS = META.phoneCalls || [];
   const PHONE_BY_ID = new Map(PHONE_CALLS.map(p => [p.id, p]));
+  const LEGACY_PHONE_VARIANTS = [META.legacyPhoneCalls, META.legacyPhoneCallsShift1]
+    .filter(Array.isArray)
+    .map(list => new Map(list.map(p => [p.id, p])));
+  const PHONE_ID_BY_NAME = new Map(PHONE_CALLS.map(p => [p.name, p.id]));
   const ROOMS = DATA.rooms || [];
 
   const DEFAULT_KEYBINDS = [32, 27, 87, 65, 83, 68, 83, 87, 65, 68, 90, 88, 16, 49, 50, 51, 52, 53, 54, 55, 56, 81, 87, 69, 82, 32, 16];
@@ -129,7 +135,50 @@
   function animName(id) { const a = ANIM_BY_ID.get(num(id)); return a ? a.name : `#${id}`; }
   function upgName(id) { const u = UPGRADE_BY_ID.get(num(id)); return u ? u.name : `Upgrade #${id}`; }
   function minigameName(id) { const m = MINIGAME_BY_ID.get(num(id)); return m ? m.name : `Slot #${id}`; }
-  function phoneName(id) { const p = PHONE_BY_ID.get(num(id)); return p ? p.name : `Call #${id}`; }
+  function phoneName(id) {
+    const p = PHONE_BY_ID.get(num(id));
+    if (p) return p.name;
+    for (const variant of LEGACY_PHONE_VARIANTS) {
+      const legacy = variant.get(num(id));
+      if (legacy) return `${legacy.name} (legacy)`;
+    }
+    return `Call #${id}`;
+  }
+
+  function migrateLegacyPhoneIdsInData(data) {
+    let changed = false;
+    const migrateArray = (arr) => {
+      if (!Array.isArray(arr)) return arr;
+      const values = arr.map(Number);
+      const newScore = values.filter(id => PHONE_BY_ID.has(id)).length;
+      let chosen = null;
+      let best = 0;
+      for (const variant of LEGACY_PHONE_VARIANTS) {
+        const score = values.filter(id => variant.has(id)).length;
+        if (score > best) { best = score; chosen = variant; }
+      }
+      if (!chosen || best <= newScore) return arr;
+      let local = false;
+      const next = values.map(id => {
+        const legacy = chosen.get(id);
+        if (legacy && PHONE_ID_BY_NAME.has(legacy.name)) {
+          const mapped = PHONE_ID_BY_NAME.get(legacy.name);
+          if (mapped !== id) local = true;
+          return mapped;
+        }
+        return id;
+      });
+      if (local) changed = true;
+      return next;
+    };
+    if (data && data._ShuffleData && Array.isArray(data._ShuffleData.PhoneCalls)) {
+      data._ShuffleData.PhoneCalls = migrateArray(data._ShuffleData.PhoneCalls);
+    }
+    if (data && Array.isArray(data._ShuffleCallsHeard)) {
+      data._ShuffleCallsHeard = migrateArray(data._ShuffleCallsHeard);
+    }
+    return changed;
+  }
   function consumableName(id) { const c = CONSUMABLE_BY_ID.get(num(id)); return c ? c.name : `Item #${id}`; }
 
   function todayString() {
@@ -174,7 +223,7 @@
       PhoneCalls: (META.defaultPhoneCalls || []).slice(),
       Locations: [12, 13, 14, 15, 16],
       Minigames: randomize ? shuffled(range(16)) : range(16),
-      Animatronics: randomize ? shuffled(range(87)) : range(87)
+      Animatronics: randomize ? shuffled(range(BASE_ANIM)) : range(BASE_ANIM)
     };
   }
 
@@ -210,14 +259,13 @@
       };
     }
     if (kind === 'endless') {
-      const carts = range(20).map(i => [1, 2, 8].includes(i));
       return {
         _EndlessRound: 1,
         _StartRoom: 51,
         _Lives: [0, 0, 0],
         _Upgrades: [],
         _EndlessInventory: {
-          Cartridges: carts,
+          Cartridges: [1, 2, 8],
           Consumables: [],
           BobbiedotRegimen: -1,
           WhackedChars: [],
@@ -226,7 +274,7 @@
           BarrierBooze: 0,
           BossCall: false
         },
-        _RepeatPrevention: { Animatronics: [], Shops: [-1, -1], Upgrades: [], Challenges: -1 },
+        _RepeatPrevention: { Animatronics: [], Shops: [-1, -1, -1], Upgrades: [], Challenges: -1 },
         _Difficulty: 1,
         _Guard: 0,
         _Salvages: [16],
@@ -405,8 +453,12 @@
         const data = parseSaveText(text);
         const kind = detectKind(data);
         if (!kind) throw new Error('Not a Frickbears 3 save file (no known save keys).');
-        state.files.push(createFile(file.name, kind, data));
+        const migratedPhones = migrateLegacyPhoneIdsInData(data);
+        const created = createFile(file.name, kind, data);
+        if (migratedPhones) created.dirty = true;
+        state.files.push(created);
         added++;
+        if (migratedPhones) notify(`${file.name}: updated legacy phone-call IDs`, 'info');
       } catch (err) {
         notify(`${file.name}: ${err.message}`, 'error');
       }
@@ -534,34 +586,34 @@
       const anim = d._UnlockedAnimatronics || [];
       const known = ANIM.filter(a => a.known);
       const pages = known.filter(a => !!anim[a.id]).length;
-      const enemies = range(87).filter(i => !!anim[i]).length;
+      const enemies = range(BASE_ANIM).filter(i => !!anim[i]).length;
       const minis = MINIGAMES.filter(m => !!(d._UnlockedMinigames || [])[m.id]).length;
       const trophies = countTruthy(d._UnlockedTrophies);
       const challenges = (d._ClearedChallenges || []).filter(v => num(v) > 0).length;
       const guards = range(21).filter(i => !!(d._UnlockedGuards || [])[i]).length;
-      const stickers = range(87).filter(i => num((d._EndlessStickers || [])[i], -1) > -1).length;
+      const stickers = range(BASE_ANIM).filter(i => num((d._EndlessStickers || [])[i], -1) > -1).length;
       const guardStickers = range(21).filter(i => num((d._EndlessGuardStickers || [])[i], -1) > -1).length;
       const upgrades = countTruthy(d._UpgradeRecord);
       const endings = range(5).filter(r => (d._ClearedEndings || []).some(row => num(row?.[r]) > 0)).length;
 
       ratios.pages = { v: pages, t: known.length };
-      ratios.enemies = { v: enemies, t: 87 };
+      ratios.enemies = { v: enemies, t: BASE_ANIM };
       ratios.minigames = { v: minis, t: MINIGAMES.length };
       ratios.trophies = { v: trophies, t: TROPHIES.length };
       ratios.challenges = { v: challenges, t: CHALLENGES.length };
       ratios.guards = { v: guards, t: 21 };
-      ratios.stickers = { v: stickers, t: 87 };
+      ratios.stickers = { v: stickers, t: BASE_ANIM };
       ratios.guardStickers = { v: guardStickers, t: 21 };
       ratios.upgrades = { v: upgrades, t: UPGRADES.length };
       ratios.endings = { v: endings, t: 5 };
 
       counters.pages = `${pages}/${known.length}`;
-      counters.enemies = `${enemies}/87`;
+      counters.enemies = `${enemies}/${BASE_ANIM}`;
       counters.minigames = `${minis}/${MINIGAMES.length}`;
       counters.trophies = `${trophies}/${TROPHIES.length}`;
       counters.challenges = `${challenges}/${CHALLENGES.length}`;
       counters.guards = `${guards}/21`;
-      counters.stickers = `${stickers}/87`;
+      counters.stickers = `${stickers}/${BASE_ANIM}`;
       counters.guardStickers = `${guardStickers}/21`;
       counters.upgrades = `${upgrades}/${UPGRADES.length}`;
       counters.endings = `${endings}/5`;
@@ -582,7 +634,7 @@
     counters.seed = fmtInt(d._Seed);
     counters.upgrades = fmtInt(len(d._Upgrades));
     counters.salvages = fmtInt(len(d._Salvages));
-    counters.cartridges = fmtInt(countTruthy(inv.Cartridges));
+    counters.cartridges = fmtInt(normalizeCartridges(inv.Cartridges).length);
     ratios.upgrades = { v: len(d._Upgrades), t: UPGRADES.length };
     return { counters, ratios };
   }
@@ -818,11 +870,11 @@
   }
 
   function entryToggle(a, on, path, opts = {}) {
-    const search = `${a.name} ${a.role || ''} ${a.set || ''} ${a.debut || ''} ${a.desc || ''} ${a.defense ? a.defense.join(' ') : ''} ${a.id}`.toLowerCase();
+    const search = `${a.name} ${a.alias || ''} ${a.role || ''} ${a.set || ''} ${a.debut || ''} ${a.desc || ''} ${a.defense ? a.defense.join(' ') : ''} ${a.id}`.toLowerCase();
     const title = opts.title || (a.known === false ? 'Hidden development slot' : (a.lore || a.desc || ''));
     const core = `<button type="button" class="entry entry-toggle ${on ? 'on' : ''} ${a.known === false ? 'unknown' : ''}"
       data-action="toggle" data-path="${esc(path)}" aria-pressed="${on ? 'true' : 'false'}"
-      data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}"
+      data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}" data-new="${a.isNew ? 1 : 0}"
       title="${esc(title)}">
       ${entryIconHTML(a)}
       <span class="box" aria-hidden="true">✓</span>
@@ -840,7 +892,7 @@
 
   function entryNumber(a, value, path, opts = {}) {
     const search = `${a.name} ${a.role || ''} ${a.set || ''} ${a.debut || ''} ${a.desc || ''} ${a.id}`.toLowerCase();
-    return `<div class="entry ${a.known === false ? 'unknown' : ''}" data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}">
+    return `<div class="entry ${a.known === false ? 'unknown' : ''}" data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}" data-new="${a.isNew ? 1 : 0}">
       ${entryIconHTML(a)}
       <span class="info">
         <span class="name">${esc(a.name)}</span>
@@ -852,7 +904,7 @@
 
   function entrySelect(a, value, path, options, opts = {}) {
     const search = `${a.name} ${a.role || ''} ${a.desc || ''} ${a.id}`.toLowerCase();
-    return `<div class="entry ${opts.on ? 'on' : ''} ${a.known === false ? 'unknown' : ''}" data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}">
+    return `<div class="entry ${opts.on ? 'on' : ''} ${a.known === false ? 'unknown' : ''}" data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}" data-new="${a.isNew ? 1 : 0}">
       <span class="info">
         <span class="name">${esc(a.name)}</span>
         <span class="meta">${esc(opts.meta || a.role || '')}</span>
@@ -917,6 +969,7 @@
         const hay = (el.dataset.search || '').toLowerCase();
         let show = !q || hay.includes(q);
         if (show && f.role === 'known') show = el.dataset.known === '1';
+        else if (show && f.role === 'new') show = el.dataset.new === '1';
         else if (show && f.role && f.role !== 'all' && f.role !== 'known') show = el.dataset.role === f.role;
         el.classList.toggle('hidden', !show);
         const wrap = el.closest('.entry-wrap');
@@ -991,9 +1044,10 @@
   function openAnimInfo(id) {
     const a = ANIM_BY_ID.get(Number(id));
     if (!a) return;
-    const tags = [a.role, a.set && a.set !== 'None' ? a.set : null, a.debut].filter(Boolean);
+    const tags = [a.role, a.set && a.set !== 'None' ? a.set : null, a.debut, a.isNew ? 'New in 2.2.1' : null].filter(Boolean);
     const rows = [
       ['Gallery ID', `#${a.id}`],
+      ...(a.alias ? [['Also known as', a.alias]] : []),
       ['Role', a.role],
       ['Set', a.set && a.set !== 'None' ? a.set : '—'],
       ['Debut', a.debut ? `${a.debut}${a.debutYear ? ` (${a.debutYear})` : ''}` : '—'],
@@ -1089,7 +1143,7 @@
       <main class="welcome" id="main">
         <section class="hero">
           <div class="hero-copy">
-            <span class="hero-kicker"><span class="led"></span> Local save tool · v${esc(VERSION_TAG.replace(/^_v?/, ''))}</span>
+            <span class="hero-kicker"><span class="led"></span> Local save tool · v${esc(GAME_VERSION)}</span>
             <h1><span class="l1">FRICKBEARS 3</span><span class="l2">SAVE EDITOR</span></h1>
             <p class="hero-sub">Edit <b>run saves</b>, <b>records</b> and <b>endless data</b> in the browser. Changes are saved by downloading the file.</p>
             <div class="hero-badges">
@@ -1106,7 +1160,7 @@
           <div class="hero-art">
             ${MONITOR_SVG}
             <div class="hero-float f1"><b>202</b> gallery pages</div>
-            <div class="hero-float f2"><b>87</b> animatronics</div>
+            <div class="hero-float f2"><b>${BASE_ANIM}</b> animatronics</div>
             <div class="hero-float f3"><b>63</b> trophies</div>
           </div>
         </section>
@@ -1122,13 +1176,13 @@
           </div>
         </button>
 
-        <div class="ticker"><span>BACK UP YOUR SAVES BEFORE EDITING &nbsp;·&nbsp; <b>${knownCount}</b> KNOWN GALLERY PAGES &nbsp;·&nbsp; <b>87</b> BASE ANIMATRONICS &nbsp;·&nbsp; <b>66</b> UPGRADES &nbsp;·&nbsp; <b>16</b> MINIGAMES &nbsp;·&nbsp; <b>63</b> TROPHIES &nbsp;·&nbsp; <b>44</b> CUSTOM NIGHT CHALLENGES &nbsp;·&nbsp; LOCAL ONLY — NOTHING IS UPLOADED</span></div>
+        <div class="ticker"><span>BACK UP YOUR SAVES BEFORE EDITING &nbsp;·&nbsp; <b>${knownCount}</b> KNOWN GALLERY PAGES &nbsp;·&nbsp; <b>${BASE_ANIM}</b> BASE ANIMATRONICS &nbsp;·&nbsp; <b>66</b> UPGRADES &nbsp;·&nbsp; <b>16</b> MINIGAMES &nbsp;·&nbsp; <b>63</b> TROPHIES &nbsp;·&nbsp; <b>44</b> CUSTOM NIGHT CHALLENGES &nbsp;·&nbsp; LOCAL ONLY — NOTHING IS UPLOADED</span></div>
 
         ${loaded}
 
         <section class="welcome-section" id="templates">
           <div class="welcome-section-head">
-            <div><h2>Start from scratch</h2><p>No save file at hand? Create a clean v2.0.0 save and edit it right away. Put the downloaded file in your Frickbears 3 AppData folder.</p></div>
+            <div><h2>Start from scratch</h2><p>No save file at hand? Create a clean v${esc(GAME_VERSION)} save and edit it right away. Put the downloaded file in your Frickbears 3 AppData folder.</p></div>
             <span class="num">TEMPLATES</span>
           </div>
           <div class="template-grid">
@@ -1176,7 +1230,7 @@
         <footer class="footer">
           <div class="fcol">
             <b>Frickbear Editor v${APP_VERSION}</b>
-            <span>Unofficial fan-made save editor for Frickbears 3 v2.0.0. Not affiliated with 4LD, Scott Cawthon or the Frickbears team. Data tables were read from data.win.</span>
+            <span>Unofficial fan-made save editor for Frickbears 3 v${esc(GAME_VERSION)}. Not affiliated with 4LD, Scott Cawthon or the Frickbears team. Data tables were read from data.win.</span>
           </div>
           <div class="fcol">
             <b>Privacy</b>
@@ -1454,8 +1508,13 @@
     const locations = sd.Locations || [];
     const callChips = calls.map((id, i) => `<span class="chip">${esc(phoneName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_ShuffleData.PhoneCalls" data-index="${i}">×</button></span>`).join('');
     const locOptions = [12, 13, 14, 15, 16].map(id => ({ value: id, label: `${roomName(id)} (#${id})` }));
+    const animOrder = Array.isArray(sd.Animatronics) ? sd.Animatronics.map(Number) : [];
+    const missingAnims = range(BASE_ANIM).filter(i => !animOrder.includes(i));
+    const missingCalls = (META.defaultPhoneCalls || []).filter(id => !calls.map(Number).includes(id));
 
     return `${pageHead('Run save · Shuffle data', 'Shuffle data', 'Used when Shuffle Mode is enabled: call order, location order and the shuffled animatronic/minigame pools.')}
+      ${missingAnims.length ? `<div class="banner" style="margin-bottom:16px">${icon('alert')}<div class="grow"><b>Shuffle pool is missing ${missingAnims.length} animatronic${missingAnims.length === 1 ? '' : 's'}.</b> This save predates the 2.2.1 roster. Add the missing IDs so the new characters can appear in shuffle mode.</div><button type="button" class="btn btn-sm" data-action="repair-shuffle-pool">Update pool</button></div>` : ''}
+      ${missingCalls.length ? `<div class="banner" style="margin-bottom:16px">${icon('alert')}<div class="grow"><b>Phone-call pool is missing ${missingCalls.length} new call${missingCalls.length === 1 ? '' : 's'}.</b> Add the 2.2.1 calls to this save's shuffle pool.</div><button type="button" class="btn btn-sm" data-action="repair-phone-pool">Add calls</button></div>` : ''}
       <div class="section">${panel('Phone calls', `${calls.length} calls in the shuffle pool`, `
         <div class="chips">${callChips || '<span class="inline-note">Empty call pool.</span>'}</div>
         <div class="btn-row mt-2">
@@ -1472,7 +1531,7 @@
 
       <div class="split section">
         <div>${panel('Minigame order', 'Permutation of minigame IDs 0–15', listEditor('_ShuffleData.Minigames', sd.Minigames, 16))}</div>
-        <div>${panel('Animatronic order', 'Permutation of animatronic IDs 0–86', listEditor('_ShuffleData.Animatronics', sd.Animatronics, 87))}</div>
+        <div>${panel('Animatronic order', `Permutation of animatronic IDs 0–${BASE_ANIM - 1}`, listEditor('_ShuffleData.Animatronics', sd.Animatronics, BASE_ANIM))}</div>
       </div>
     `;
   }
@@ -1515,12 +1574,12 @@
       <div class="split section">
         <div>${panel('Completion', 'Everything the completionist in you needs', progressRows([
           { key: 'pages', label: 'Gallery pages', v: s.ratios.pages.v, t: s.ratios.pages.t },
-          { key: 'enemies', label: 'Base animatronics', v: s.ratios.enemies.v, t: 87 },
+          { key: 'enemies', label: 'Base animatronics', v: s.ratios.enemies.v, t: s.ratios.enemies.t },
           { key: 'minigames', label: 'Minigames', v: s.ratios.minigames.v, t: s.ratios.minigames.t, cls: 'blue' },
           { key: 'trophies', label: 'Trophies', v: s.ratios.trophies.v, t: s.ratios.trophies.t, cls: 'green' },
           { key: 'challenges', label: 'Challenges', v: s.ratios.challenges.v, t: s.ratios.challenges.t },
           { key: 'guards', label: 'Guards', v: s.ratios.guards.v, t: 21, cls: 'blue' },
-          { key: 'stickers', label: 'Stickers', v: s.ratios.stickers.v, t: 87, cls: 'green' },
+          { key: 'stickers', label: 'Stickers', v: s.ratios.stickers.v, t: s.ratios.stickers.t, cls: 'green' },
           { key: 'endings', label: 'Endings', v: s.ratios.endings.v, t: 5 }
         ]))}</div>
         <div>${panel('Quick actions', 'Bulk edits are undoable', `
@@ -1616,7 +1675,7 @@
     if (tab === 'pages') {
       renderItem = (a) => entryToggle(a, !!current[a.id], `_UnlockedAnimatronics.${a.id}`, {
         info: true,
-        meta: `${a.role}${a.set && a.set !== 'None' ? ` · ${a.set}` : ''}`
+        meta: `${a.role}${a.set && a.set !== 'None' ? ` · ${a.set}` : ''}${a.isNew ? ' · NEW' : ''}`
       });
     } else if (tab === 'deaths') {
       renderItem = (a) => entryNumber(a, deaths[a.id] ?? 0, `_DeathRecord.${a.id}`, { min: 0, meta: 'deaths' });
@@ -1637,6 +1696,7 @@
         : `${bulkButton('Clear all salvages', 'rec-clear-salvage-record', { cls: 'btn-danger' })}${bulkButton('Set all to 1', 'rec-salvage-one')}`;
 
     const toolbar = gridToolbar(gridId, `Search ${tab === 'pages' ? 'animatronics' : tab}…`, true)
+      + `<div class="toolbar group-toolbar"><div class="filters"><button type="button" class="filter ${state.filters[gridId]?.role === 'new' ? 'active' : ''}" data-filter-role="new" data-grid="${gridId}">New in 2.2.1</button></div></div>`
       + groupControlsHTML(tab === 'pages' ? showUnknown : undefined);
 
     return `${pageHead('Records · Collection', 'Animatronics', 'Gallery pages, death counters and salvage counters from the records file.')}
@@ -1646,7 +1706,7 @@
         <div class="kv"><span class="k">Gallery array slots</span><span class="v">202 (index 0–201)</span></div>
         <div class="kv"><span class="k">Described / used slots</span><span class="v">${KNOWN_ANIM.length}</span></div>
         <div class="kv"><span class="k">Hidden development slots</span><span class="v">${META.hiddenAnimCount || (ANIM.length - KNOWN_ANIM.length)}</span></div>
-        <div class="kv"><span class="k">Base game enemies</span><span class="v">87 (index 0–86)</span></div>
+        <div class="kv"><span class="k">Base game enemies</span><span class="v">${BASE_ANIM} (index 0–${BASE_ANIM - 1})</span></div>
         <div class="kv"><span class="k">Unlocked pages</span><span class="v">${computeStats(f).counters.pages}</span></div>
       </div>
       <p class="inline-note mt-2">Slots with no description are skipped by the gallery, so the 61 undescribed entries are hidden by default. They are placeholder/development slots; use the toggle above to show them.</p>`)}</div>
@@ -1707,7 +1767,7 @@
         <div>${panel('Tokens earned', 'Per minigame (best/total as stored)', `<div class="fields cols-2">${tokenFields}</div>`, `${bulkButton('Max tokens', 'rec-max-tokens')}${bulkButton('Reset', 'rec-clear-tokens', { cls: 'btn-danger' })}`)}</div>
         <div>${panel('High scores', 'Raw score values', `<div class="fields cols-2">${scoreFields}</div>`, `${bulkButton('Max scores', 'rec-max-scores')}${bulkButton('Reset', 'rec-clear-scores', { cls: 'btn-danger' })}`)}</div>
       </div>
-      <div class="section">${panel('Slot notes', 'About the 30-entry arrays', `<p class="inline-note">Only slots <b>0–15</b> are used in v2.0.0. The records file still allocates 30 entries; slots 16–29 are unused and are hidden here. The four groups are starter games, arcade cabinets, shop cartridges and bonus cartridges.</p>`)}</div>
+      <div class="section">${panel('Slot notes', 'About the 30-entry arrays', `<p class="inline-note">Only slots <b>0–15</b> are used in v${esc(GAME_VERSION)}. The records file still allocates 30 entries; slots 16–29 are unused and are hidden here. The four groups are starter games, arcade cabinets, shop cartridges and bonus cartridges.</p>`)}</div>
     `;
   }
 
@@ -1780,7 +1840,7 @@
     const reserved = range(6).map(i => 44 + i).filter(id => !CHALLENGES.some(c => c.id === id));
     const reservedRows = reserved.map(id => `<div class="row-item">
       <span class="idx">#${id}</span>
-      <div class="body"><div class="title">Reserved challenge slot #${id}</div><div class="desc">Unused by v2.0.0.</div></div>
+      <div class="body"><div class="title">Reserved challenge slot #${id}</div><div class="desc">Unused by v${esc(GAME_VERSION)}.</div></div>
       <div class="side"><span class="pick"><select data-path="_ClearedChallenges.${id}" data-type="select" data-coerce="number">${optionList(tierOptions, arr[id] ?? 0)}</select></span></div>
     </div>`).join('');
 
@@ -1970,7 +2030,7 @@
           <div class="kv"><span class="k">Nuzlocke mode</span><span class="v">${d._NuzlockeMode ? 'On' : 'Off'}</span></div>
           <div class="kv"><span class="k">Times healed</span><span class="v">${fmtInt(d._TimesHealed)}</span></div>
           <div class="kv"><span class="k">Beaten</span><span class="v">${d._Beaten ? 'Yes' : 'No'}</span></div>
-          <div class="kv"><span class="k">Cartridges</span><span class="v">${fmtInt(countTruthy(inv.Cartridges))}</span></div>
+          <div class="kv"><span class="k">Cartridges</span><span class="v">${fmtInt(normalizeCartridges(inv.Cartridges).length)}</span></div>
           <div class="kv"><span class="k">Run seed</span><span class="v">${fmtInt(d._Seed)}</span></div>
           <div class="kv"><span class="k">Round debt</span><span class="v">${fmtInt(inv.RoundDebt)}</span></div>
           <div class="kv"><span class="k">Markiplier points</span><span class="v">${fmtInt(inv.MarkiplierPoints)}</span></div>
@@ -2021,22 +2081,149 @@
     `;
   }
 
+  function normalizeConsumables(arr) {
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    arr.forEach(entry => {
+      if (isObj(entry)) {
+        const id = Number(entry.ID);
+        if (!Number.isFinite(id)) return;
+        out.push({ Uses: num(entry.Uses, 1), ID: id });
+      } else if (typeof entry === 'number' && Number.isFinite(entry)) {
+        out.push({ Uses: 1, ID: entry });
+      }
+    });
+    return out;
+  }
+
+  function normalizeCartridges(arr) {
+    if (!Array.isArray(arr)) return [];
+    const valid = new Set(MINIGAMES.map(m => m.id));
+    const out = [];
+    arr.forEach((entry, index) => {
+      if (typeof entry === 'boolean') {
+        if (entry && valid.has(index)) out.push(index);
+      } else if (isObj(entry)) {
+        const id = Number(entry.ID);
+        if (valid.has(id)) out.push(id);
+      } else if (typeof entry === 'number' && valid.has(entry)) {
+        out.push(entry);
+      }
+    });
+    return [...new Set(out)].sort((a, b) => a - b);
+  }
+
+  function normalizeRepeatUpgrades(arr) {
+    if (!Array.isArray(arr)) return [];
+    const valid = new Set(UPGRADES.map(u => u.id));
+    const out = [];
+    arr.forEach(entry => {
+      if (isObj(entry)) {
+        const id = Number(entry.ID);
+        if (valid.has(id)) out.push({ Duration: num(entry.Duration, 1), ID: id });
+      } else if (typeof entry === 'number' && valid.has(entry)) {
+        out.push({ Duration: 1, ID: entry });
+      }
+    });
+    return out;
+  }
+
+  function endlessNeedsRepair(d) {
+    const inv = d._EndlessInventory;
+    const rp = d._RepeatPrevention;
+    if (!isObj(inv)) return false;
+    if (Array.isArray(inv.Consumables) && inv.Consumables.some(e => !isObj(e) || !Number.isFinite(Number(e.ID)))) return true;
+    if (Array.isArray(inv.Cartridges) && inv.Cartridges.some(e => typeof e === 'boolean' || (isObj(e) && !Number.isFinite(Number(e.ID))) || (typeof e === 'number' && !MINIGAME_BY_ID.has(e)))) return true;
+    if (isObj(rp)) {
+      if (Array.isArray(rp.Upgrades) && rp.Upgrades.some(e => !isObj(e) || !Number.isFinite(Number(e.ID)))) return true;
+    }
+    return false;
+  }
+
+  function repairEndlessInventory(f) {
+    const d = f.data;
+    const inv = d._EndlessInventory = d._EndlessInventory || {};
+    const rp = d._RepeatPrevention = d._RepeatPrevention || {};
+    commit(f, () => {
+      inv.Consumables = normalizeConsumables(inv.Consumables);
+      inv.Cartridges = normalizeCartridges(inv.Cartridges);
+      rp.Upgrades = normalizeRepeatUpgrades(rp.Upgrades);
+      rp.Shops = [0, 1, 2].map(i => (rp.Shops && rp.Shops[i] !== undefined ? rp.Shops[i] : -1));
+    });
+    renderApp({ preserveScroll: true });
+    notify('Endless inventory repaired', 'success');
+  }
+
+  function cartridgeButton(m, on) {
+    const search = `${m.name} ${m.desc} ${m.category || ''} ${m.id}`.toLowerCase();
+    return `<button type="button" class="entry entry-toggle ${on ? 'on' : ''}"
+      data-action="toggle-cartridge" data-id="${m.id}" aria-pressed="${on ? 'true' : 'false'}"
+      data-search="${esc(search)}" data-role="Cartridge" data-known="1" title="${esc(m.desc || m.name)}">
+      ${entryIconHTML(m)}
+      <span class="box" aria-hidden="true">✓</span>
+      <span class="info"><span class="name">${esc(m.name)}</span><span class="meta">${esc(m.category || 'Cartridge')}</span></span>
+      <span class="id">#${m.id}</span>
+    </button>`;
+  }
+
   function pageEndlessInventory(f) {
     const d = f.data;
     const inv = d._EndlessInventory || {};
     const rp = d._RepeatPrevention || {};
-    const carts = inv.Cartridges || [];
-    const cartItems = range(Math.max(20, carts.length)).map(i => {
-      const m = MINIGAME_BY_ID.get(i);
-      const a = { id: i, name: m ? m.name : `Cartridge slot #${i}`, desc: '', role: 'Other', known: !!m };
-      return entryToggle(a, !!carts[i], `_EndlessInventory.Cartridges.${i}`);
-    });
+
+    if (endlessNeedsRepair(d)) {
+      const snippet = JSON.stringify({
+        Consumables: inv.Consumables,
+        Cartridges: inv.Cartridges,
+        RepeatPrevention: rp
+      }, null, 2);
+      return `${pageHead('Endless save · Inventory', 'Inventory', 'Cartridges, consumables, upgrades and challenge modifiers for Four Layers Down.')}
+        <div class="banner" style="margin-bottom:16px">${icon('alert')}<div class="grow"><b>Inventory format needs repair.</b> This file has entries in an older or invalid shape. Repairing converts them to the structure the game expects; existing uses and IDs are kept where possible.</div><button type="button" class="btn btn-sm" data-action="repair-endless-inventory">Repair inventory</button></div>
+        <div class="section">${panel('Current values', 'Read-only until repaired', `<div class="json-wrap"><textarea readonly rows="14" spellcheck="false">${esc(snippet)}</textarea></div>
+          <p class="inline-note mt-2">Consumables must be objects like <code>{"Uses": 3.0, "ID": 10.0}</code>. Cartridges must be a list of minigame IDs. Repeat-prevention upgrades must be objects like <code>{"Duration": 1.0, "ID": 11.0}</code>.</p>`)}</div>
+      `;
+    }
+
+    const carts = normalizeCartridges(inv.Cartridges);
+    const cartItems = MINIGAMES.map(m => cartridgeButton(m, carts.includes(m.id)));
     const upgrades = d._Upgrades || [];
     const upgradeChips = upgrades.map((id, i) => `<span class="chip">${esc(upgName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_Upgrades" data-index="${i}">×</button></span>`).join('');
-    const consumables = inv.Consumables || [];
-    const consumableChips = consumables.map((id, i) => `<span class="chip">${esc(consumableName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_EndlessInventory.Consumables" data-index="${i}">×</button></span>`).join('');
+    const consumables = normalizeConsumables(inv.Consumables);
+    const consumableRows = consumables.map((entry, i) => {
+      const c = CONSUMABLE_BY_ID.get(entry.ID);
+      const options = CONSUMABLES.map(item => ({ value: item.id, label: item.name }));
+      if (!CONSUMABLES.some(item => item.id === entry.ID)) options.push({ value: entry.ID, label: `Unknown item #${entry.ID}` });
+      return `<div class="row-item">
+        <span class="idx">#${i}</span>
+        <div class="body">
+          <div class="title"><span class="pick"><select data-path="_EndlessInventory.Consumables.${i}.ID" data-type="select" data-coerce="number">${optionList(options, entry.ID)}</select></span></div>
+          <div class="desc">${esc(c ? c.desc : 'Unknown consumable ID.')}</div>
+        </div>
+        <div class="side">
+          <label class="mini-field">Uses <input type="number" min="0" data-path="_EndlessInventory.Consumables.${i}.Uses" data-type="number" value="${esc(numberInputValue(entry.Uses))}" autocomplete="off"></label>
+          <button type="button" class="btn btn-sm btn-danger" data-action="remove-array-item" data-path="_EndlessInventory.Consumables" data-index="${i}" title="Remove">${icon('trash')}</button>
+        </div>
+      </div>`;
+    }).join('');
     const whacked = inv.WhackedChars || [];
     const whackedChips = whacked.map((id, i) => `<span class="chip">${esc(animName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_EndlessInventory.WhackedChars" data-index="${i}">×</button></span>`).join('');
+
+    const repeatUpgrades = normalizeRepeatUpgrades(rp.Upgrades);
+    const repeatRows = repeatUpgrades.map((entry, i) => {
+      const options = UPGRADES.map(u => ({ value: u.id, label: u.name }));
+      if (!UPGRADE_BY_ID.has(entry.ID)) options.push({ value: entry.ID, label: `Unknown upgrade #${entry.ID}` });
+      return `<div class="row-item">
+        <span class="idx">#${i}</span>
+        <div class="body">
+          <div class="title"><span class="pick"><select data-path="_RepeatPrevention.Upgrades.${i}.ID" data-type="select" data-coerce="number">${optionList(options, entry.ID)}</select></span></div>
+          <div class="desc">Excluded from this run's upgrade rolls.</div>
+        </div>
+        <div class="side">
+          <label class="mini-field">Rounds <input type="number" min="0" data-path="_RepeatPrevention.Upgrades.${i}.Duration" data-type="number" value="${esc(numberInputValue(entry.Duration))}" autocomplete="off"></label>
+          <button type="button" class="btn btn-sm btn-danger" data-action="remove-array-item" data-path="_RepeatPrevention.Upgrades" data-index="${i}" title="Remove">${icon('trash')}</button>
+        </div>
+      </div>`;
+    }).join('');
 
     return `${pageHead('Endless save · Inventory', 'Inventory', 'Cartridges, consumables, upgrades and challenge modifiers for Four Layers Down.')}
       <div class="section">${panel('Economy', '', `<div class="fields cols-3">
@@ -2049,25 +2236,29 @@
 
       <div class="section">${panel('Upgrades', `${upgrades.length} owned`, `<div class="chips">${upgradeChips || '<span class="inline-note">No upgrades.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="upgrades">${icon('plus')} Add upgrades</button><button type="button" class="btn btn-sm btn-ghost" data-action="open-picker" data-picker="eleanor">Eleanor challenges</button></div>`)}</div>
 
-      <div class="section">${panel('Cartridges', `${countTruthy(carts)} unlocked`, `<div class="entries" data-grid="endless-carts">${cartItems.join('')}</div>`, `${bulkButton('Unlock all', 'end-max-cartridges', { cls: 'btn-gold' })}${bulkButton('Clear', 'end-clear-cartridges', { cls: 'btn-danger' })}`)}</div>
+      <div class="section">${panel('Cartridges', `${carts.length} unlocked`, gridToolbar('endless-carts', 'Search cartridges…', false) + `<div class="entries" data-grid="endless-carts">${cartItems.join('')}</div>`, `${bulkButton('Unlock all', 'end-max-cartridges', { cls: 'btn-gold' })}${bulkButton('Clear', 'end-clear-cartridges', { cls: 'btn-danger' })}`)}</div>
 
-      <div class="split section">
-        <div>${panel('Consumables', `${consumables.length} held`, `<div class="chips">${consumableChips || '<span class="inline-note">No consumables.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="consumables">${icon('plus')} Add consumable</button></div>`)}</div>
-        <div>${panel('Whacked animatronics', `${whacked.length} removed this run`, `<div class="chips">${whackedChips || '<span class="inline-note">None removed.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="whacked">${icon('plus')} Add animatronic</button></div>`)}</div>
-      </div>
+      <div class="section">${panel('Consumables', `${consumables.length} held`, `<div class="rows">${consumableRows || '<span class="inline-note">No consumables.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="consumables">${icon('plus')} Add consumable</button></div><p class="inline-note mt-2">Each consumable is stored as <code>{"Uses": n, "ID": n}</code>; use the Uses field to change remaining charges.</p>`)}</div>
+
+      <div class="section">${panel('Whacked animatronics', `${whacked.length} removed this run`, `<div class="chips">${whackedChips || '<span class="inline-note">None removed.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="whacked">${icon('plus')} Add animatronic</button></div>`)}</div>
 
       <div class="section">${panel('Salvage pool', `${len(d._Salvages)} entries`, `<div class="chips">${(d._Salvages || []).map((id, i) => `<span class="chip">${esc(animName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_Salvages" data-index="${i}">×</button></span>`).join('') || '<span class="inline-note">Empty.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="salvages">${icon('plus')} Edit pool</button></div>`)}</div>
 
-      <div class="section">${panel('Repeat prevention', 'Stops repeated shops/animatronics in a run', `<div class="fields cols-2">
-        ${field('Challenges exclusion', '_RepeatPrevention.Challenges', rp.Challenges, { hint: '-1 = none' })}
-        ${field('Shop slot A', '_RepeatPrevention.Shops.0', rp.Shops?.[0], { hint: '-1 = none' })}
-        ${field('Shop slot B', '_RepeatPrevention.Shops.1', rp.Shops?.[1], { hint: '-1 = none' })}
-      </div><div class="divider"></div><div class="fields cols-2">
+      <div class="section">${panel('Repeat prevention', 'Stops repeated shops, animatronics and upgrades in a run', `
+        <div class="fields cols-3">
+          ${field('Challenges exclusion', '_RepeatPrevention.Challenges', rp.Challenges, { hint: '-1 = none' })}
+          ${field('Shop slot A', '_RepeatPrevention.Shops.0', rp.Shops?.[0], { hint: '-1 = none' })}
+          ${field('Shop slot B', '_RepeatPrevention.Shops.1', rp.Shops?.[1], { hint: '-1 = none' })}
+          ${field('Shop slot C', '_RepeatPrevention.Shops.2', rp.Shops?.[2], { hint: '-1 = none' })}
+        </div>
+        <div class="divider"></div>
         <div class="field"><span class="field-label">Animatronics (comma IDs)</span><textarea id="list-_RepeatPrevention.Animatronics" data-list-path="_RepeatPrevention.Animatronics" rows="3">${esc((rp.Animatronics || []).join(', '))}</textarea><button type="button" class="btn btn-sm mt-1" data-action="apply-list" data-path="_RepeatPrevention.Animatronics" data-len="0">Apply list</button></div>
-        <div class="field"><span class="field-label">Upgrades (comma IDs)</span><textarea id="list-_RepeatPrevention.Upgrades" data-list-path="_RepeatPrevention.Upgrades" rows="3">${esc((rp.Upgrades || []).join(', '))}</textarea><button type="button" class="btn btn-sm mt-1" data-action="apply-list" data-path="_RepeatPrevention.Upgrades" data-len="0">Apply list</button></div>
-      </div>`)}</div>
+        <div class="divider"></div>
+        <div class="rows">${repeatRows || '<span class="inline-note">No upgrades excluded.</span>'}</div>
+        <div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="repeatupgrades">${icon('plus')} Add excluded upgrade</button></div>
+      `)}</div>
 
-      <div class="section">${panel('Ability index', '20-entry list used by the Bobbiedots', `<div class="field"><span class="field-label">Comma-separated IDs</span><textarea id="list-_AbilityIndex" data-list-path="_AbilityIndex" rows="3">${esc((d._AbilityIndex || []).join(', '))}</textarea></div><div class="btn-row mt-1"><button type="button" class="btn btn-sm" data-action="apply-list" data-path="_AbilityIndex" data-len="20">Apply list</button></div>`)}</div>
+      <div class="section">${panel('Ability index', `${len(d._AbilityIndex)} entries in this file`, `<div class="field"><span class="field-label">Comma-separated IDs</span><textarea id="list-_AbilityIndex" data-list-path="_AbilityIndex" rows="3">${esc((d._AbilityIndex || []).join(', '))}</textarea></div><div class="btn-row mt-1"><button type="button" class="btn btn-sm" data-action="apply-list" data-path="_AbilityIndex" data-len="0">Apply list</button></div><p class="inline-note mt-2">The game extends this list as guards are recruited; its length is not fixed.</p>`)}</div>
 
       <div class="section">${panel('Eleanor challenge', 'Current endless modifier (JSON object or null)', `<div class="field"><textarea id="json-_EleanorChallenge" rows="4" spellcheck="false">${esc(JSON.stringify(d._EleanorChallenge ?? null, null, 2))}</textarea></div><div class="btn-row mt-1"><button type="button" class="btn btn-sm" data-action="apply-json-field" data-path="_EleanorChallenge">Apply JSON</button></div>`)}</div>
     `;
@@ -2097,7 +2288,7 @@
   function missingBanner(f) {
     const n = missingFieldCount(f);
     if (!n) return '';
-    return `<div class="banner info" style="margin-bottom:16px">${icon('alert')}<div class="grow"><b>Older save detected.</b> This file is missing ${n} field${n === 1 ? '' : 's'} that v2.0.0 expects. You can add safe defaults without touching your existing values.</div><button type="button" class="btn btn-sm" data-action="add-missing-fields">Add missing fields</button></div>`;
+    return `<div class="banner info" style="margin-bottom:16px">${icon('alert')}<div class="grow"><b>Older save detected.</b> This file is missing ${n} field${n === 1 ? '' : 's'} that v${esc(GAME_VERSION)} expects. You can add safe defaults without touching your existing values.</div><button type="button" class="btn btn-sm" data-action="add-missing-fields">Add missing fields</button></div>`;
   }
 
   function pageFor(f) {
@@ -2205,7 +2396,7 @@
 
   const CONFIRM_BULK = {
     'rec-unlock-all': { title: 'Unlock everything?', text: 'This unlocks all gallery pages, minigames, trophies, upgrades, guards, stickers, endings and maxes tokens/scores. Your existing values are kept where possible.', confirm: 'Unlock everything' },
-    'rec-clear-all': { title: 'Reset records to template?', text: 'This replaces every value in this records file with a fresh v2.0.0 template. This cannot be undone except with the editor undo button.', confirm: 'Reset records', danger: true },
+    'rec-clear-all': { title: 'Reset records to template?', text: `This replaces every value in this records file with a fresh v${GAME_VERSION} template. This cannot be undone except with the editor undo button.`, confirm: 'Reset records', danger: true },
     'rec-lock-anim': { title: 'Lock all gallery pages?', text: 'This sets every gallery page to locked, including story entries.', confirm: 'Lock all', danger: true },
     'rec-lock-minigames': { title: 'Lock all minigames?', text: 'Sets all 30 minigame unlock slots to false.', confirm: 'Lock all', danger: true },
     'rec-lock-trophies': { title: 'Lock all trophies?', text: 'Sets all 63 trophy flags to false.', confirm: 'Lock all', danger: true },
@@ -2263,7 +2454,7 @@
         case 'rec-unlock-upgrades': d._UpgradeRecord = range(66).map(() => 1); break;
         case 'rec-lock-upgrades': d._UpgradeRecord = range(66).map(() => 0); break;
         case 'rec-max-stickers':
-          d._EndlessStickers = range(202).map(i => (i <= 86 ? 4 : -1));
+          d._EndlessStickers = range(202).map(i => (i < BASE_ANIM ? 4 : -1));
           d._EndlessGuardStickers = range(40).map(i => (i < 21 ? 4 : -1));
           break;
         case 'rec-clear-stickers':
@@ -2307,7 +2498,7 @@
           d._ClearedChallenges = range(Math.max(50, len(d._ClearedChallenges))).map(i => (i < 44 ? 3 : 0));
           d._UnlockedGuards = range(Math.max(30, len(d._UnlockedGuards))).map(i => (i < 21 ? 3 : 1));
           d._UpgradeRecord = range(66).map(() => 1);
-          d._EndlessStickers = range(202).map(i => (i <= 86 ? 4 : -1));
+          d._EndlessStickers = range(202).map(i => (i < BASE_ANIM ? 4 : -1));
           d._EndlessGuardStickers = range(40).map(i => (i < 21 ? 4 : -1));
           d._ClearedEndings = range(4).map(r => range(5).map(c => Math.max(1, num(d._ClearedEndings?.[r]?.[c]))));
           d._TokensPerMinigame = range(Math.max(30, len(d._TokensPerMinigame))).map(() => 9999);
@@ -2331,11 +2522,11 @@
         case 'end-clear-deaths': d._DeathsThisRound = 0; d._Deaths = 0; break;
         case 'end-max-cartridges':
           d._EndlessInventory = d._EndlessInventory || {};
-          d._EndlessInventory.Cartridges = range(Math.max(20, len(d._EndlessInventory.Cartridges))).map(() => true);
+          d._EndlessInventory.Cartridges = MINIGAMES.map(m => m.id);
           break;
         case 'end-clear-cartridges':
           d._EndlessInventory = d._EndlessInventory || {};
-          d._EndlessInventory.Cartridges = range(Math.max(20, len(d._EndlessInventory.Cartridges))).map(() => false);
+          d._EndlessInventory.Cartridges = [];
           break;
         case 'end-clear-inventory': {
           d._EndlessInventory = d._EndlessInventory || {};
@@ -2455,6 +2646,44 @@
 
   function openPickerFor(f, kind) {
     const d = f.data;
+    if (kind === 'consumables') {
+      const inv = d._EndlessInventory = d._EndlessInventory || {};
+      const current = normalizeConsumables(inv.Consumables);
+      openPicker({
+        title: 'Add consumables',
+        sub: 'Selected items are stored with a Uses value; existing uses are kept.',
+        items: pickerItems('consumables'),
+        selected: current.map(e => e.ID),
+        onApply: (ids) => {
+          const byId = new Map(current.map(e => [e.ID, e]));
+          const next = ids.map(id => byId.get(id) || { Uses: 1, ID: id });
+          commit(f, () => { inv.Consumables = next; });
+          closeModal();
+          renderApp({ preserveScroll: true });
+          notify('Consumables updated', 'success');
+        }
+      });
+      return;
+    }
+    if (kind === 'repeatupgrades') {
+      const rp = d._RepeatPrevention = d._RepeatPrevention || {};
+      const current = normalizeRepeatUpgrades(rp.Upgrades);
+      openPicker({
+        title: 'Add excluded upgrade',
+        sub: 'Upgrades in this list are prevented from being offered again.',
+        items: pickerItems('upgrades'),
+        selected: current.map(e => e.ID),
+        onApply: (ids) => {
+          const byId = new Map(current.map(e => [e.ID, e]));
+          const next = ids.map(id => byId.get(id) || { Duration: 1, ID: id });
+          commit(f, () => { rp.Upgrades = next; });
+          closeModal();
+          renderApp({ preserveScroll: true });
+          notify('Repeat prevention updated', 'success');
+        }
+      });
+      return;
+    }
     const map = {
       upgrades: { title: 'Add upgrades', sub: 'Select every upgrade this save should own.', path: '_Upgrades', items: pickerItems('upgrades'), current: d._Upgrades || [] },
       salvages: { title: 'Edit salvage list', sub: 'Animotronics available/salvaged in this run or endless pool.', path: '_Salvages', items: pickerItems('salvages'), current: d._Salvages || [] },
@@ -2623,13 +2852,15 @@
         if (!item || !item.id || !item.name || !isObj(item.data)) continue;
         const kind = detectKind(item.data);
         if (!kind) continue;
+        const migratedPhones = migrateLegacyPhoneIdsInData(item.data);
+        if (migratedPhones) state.phoneMigrated = true;
         state.files.push({
           id: item.id,
           name: item.name,
           kind,
           data: item.data,
-          original: item.original || JSON.stringify(item.data),
-          dirty: !!item.dirty,
+          original: migratedPhones ? JSON.stringify(item.data) : (item.original || JSON.stringify(item.data)),
+          dirty: !!item.dirty || migratedPhones,
           undo: [],
           redo: [],
           addedAt: item.addedAt || Date.now(),
@@ -2822,6 +3053,39 @@
         state.groupBy[el.dataset.key || 'animatronics'] = el.dataset.value;
         renderApp({ preserveScroll: true });
         return;
+      case 'toggle-cartridge': {
+        if (!f) return;
+        const inv = f.data._EndlessInventory = f.data._EndlessInventory || {};
+        const id = Number(el.dataset.id);
+        const current = normalizeCartridges(inv.Cartridges);
+        const next = current.includes(id) ? current.filter(x => x !== id) : [...current, id].sort((a, b) => a - b);
+        commit(f, () => { inv.Cartridges = next; });
+        renderApp({ preserveScroll: true });
+        return;
+      }
+      case 'repair-endless-inventory':
+        if (f) repairEndlessInventory(f);
+        return;
+      case 'repair-phone-pool': {
+        if (!f) return;
+        const sd = f.data._ShuffleData = f.data._ShuffleData || {};
+        const current = Array.isArray(sd.PhoneCalls) ? sd.PhoneCalls.map(Number) : [];
+        const missing = (META.defaultPhoneCalls || []).filter(id => !current.includes(id));
+        commit(f, () => { sd.PhoneCalls = [...current, ...missing]; });
+        renderApp({ preserveScroll: true });
+        notify('Phone-call pool updated', 'success');
+        return;
+      }
+      case 'repair-shuffle-pool': {
+        if (!f) return;
+        const sd = f.data._ShuffleData = f.data._ShuffleData || {};
+        const current = Array.isArray(sd.Animatronics) ? sd.Animatronics.map(Number) : [];
+        const missing = range(BASE_ANIM).filter(i => !current.includes(i));
+        commit(f, () => { sd.Animatronics = [...current, ...missing]; });
+        renderApp({ preserveScroll: true });
+        notify('Shuffle pool updated', 'success');
+        return;
+      }
       case 'picker-toggle': {
         const m = state.modal;
         if (!m || m.type !== 'picker') return;
@@ -2996,7 +3260,7 @@
         return;
       case 'about':
         openInfo('About Frickbear Editor', `v${APP_VERSION} · unofficial fan tool`, `<div class="stack">
-          <p class="inline-note">A local-only save editor for <b>Frickbears 3 v2.0.0</b>. Labels and IDs were read from <code>data.win</code> (GameMaker bytecode, decompiled with UndertaleModTool).</p>
+          <p class="inline-note">A local-only save editor for <b>Frickbears 3 v${esc(GAME_VERSION)}</b>. Labels and IDs were read from <code>data.win</code> (GameMaker bytecode, decompiled with UndertaleModTool).</p>
           <p class="inline-note">Your save is parsed and edited in this browser tab. It is never uploaded. Downloads are generated with the browser's Blob API and include the trailing NUL byte the game expects.</p>
           <p class="inline-note"><b>Credits:</b> Frickbears 3 by 4LD. Pixel Operator font by Jayvee Enaguas (CC0). UndertaleModTool / Underanalyzer for decompilation. This tool is not affiliated with or endorsed by the Frickbears team.</p>
           <p class="inline-note"><b>Reminder:</b> always keep a copy of your original save files.</p>
@@ -3098,10 +3362,7 @@
     const gridId = el.dataset.grid;
     state.filters[gridId] = { ...(state.filters[gridId] || { q: '' }), role: el.dataset.filterRole };
     $$(`[data-grid="${gridId}"]`).length; // no-op
-    const toolbar = el.closest('.toolbar');
-    if (toolbar) {
-      toolbar.querySelectorAll('[data-filter-role]').forEach(b => b.classList.toggle('active', b === el));
-    }
+    document.querySelectorAll(`[data-filter-role][data-grid="${gridId}"]`).forEach(b => b.classList.toggle('active', b === el));
     applyFilter(gridId);
   });
 
@@ -3203,4 +3464,5 @@
   loadSession();
   document.body.classList.toggle('no-crt', !state.ui.crt);
   applyRoute();
+  if (state.phoneMigrated) notify('Updated legacy phone-call IDs for the 2.2.1 data', 'info');
 })();
