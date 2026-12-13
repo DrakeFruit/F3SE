@@ -767,8 +767,8 @@
       <rect x="2" y="5" width="1" height="4" fill="#b87b33"/>
       <rect x="17" y="5" width="1" height="4" fill="#b87b33"/>
     </g>
-    <text x="240" y="208" text-anchor="middle" fill="#ffc857" font-family="'Pixel Operator Mono', monospace" font-size="13" letter-spacing="3">FRICKBEARS 3</text>
-    <text x="240" y="226" text-anchor="middle" fill="#a7a1bc" font-family="'Pixel Operator Mono', monospace" font-size="9" letter-spacing="2">SAVE DATA // READY</text>
+    <text x="240" y="208" text-anchor="middle" fill="#ffc857" font-family="'Frickbears', monospace" font-size="13" letter-spacing="3">FRICKBEARS 3</text>
+    <text x="240" y="226" text-anchor="middle" fill="#a7a1bc" font-family="'Frickbears', monospace" font-size="9" letter-spacing="2">SAVE DATA // READY</text>
     <rect x="50" y="44" width="380" height="216" fill="none" stroke="#e53170" stroke-opacity=".28" stroke-width="2"/>
     <circle cx="86" cy="290" r="7" fill="#1b1926" stroke="#5a5374" stroke-width="2"/>
     <circle cx="110" cy="290" r="7" fill="#1b1926" stroke="#5a5374" stroke-width="2"/>
@@ -3262,7 +3262,7 @@
         openInfo('About Frickbear Editor', `v${APP_VERSION} · unofficial fan tool`, `<div class="stack">
           <p class="inline-note">A local-only save editor for <b>Frickbears 3 v${esc(GAME_VERSION)}</b>. Labels and IDs were read from <code>data.win</code> (GameMaker bytecode, decompiled with UndertaleModTool).</p>
           <p class="inline-note">Your save is parsed and edited in this browser tab. It is never uploaded. Downloads are generated with the browser's Blob API and include the trailing NUL byte the game expects.</p>
-          <p class="inline-note"><b>Credits:</b> Frickbears 3 by 4LD. Pixel Operator font by Jayvee Enaguas (CC0). UndertaleModTool / Underanalyzer for decompilation. This tool is not affiliated with or endorsed by the Frickbears team.</p>
+          <p class="inline-note"><b>Credits:</b> Frickbears 3 by 4LD. <a href="https://gamebanana.com/tools/24365" target="_blank" rel="noopener noreferrer">Frickbear's Dialogue Font</a> by Zavarski, licensed <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-ND 4.0</a>. UndertaleModTool / Underanalyzer for decompilation. This tool is not affiliated with or endorsed by the Frickbears team.</p>
           <p class="inline-note"><b>Reminder:</b> always keep a copy of your original save files.</p>
         </div>`);
         return;

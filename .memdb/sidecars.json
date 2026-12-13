@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "sidecars": [
+    {
+      "kind": "memcore-server",
+      "pid": 43007,
+      "owner_pid": 42992,
+      "store": "/home/davidg/Apps/frickbears3-4ld-v2.2.1/save-editor/.memdb",
+      "command_line": "/home/davidg/.npm-global/lib/node_modules/memtrace/node_modules/@memtrace/linux-x64/bin/memcore-server --bind 127.0.0.1:50051 --data-dir /home/davidg/Apps/frickbears3-4ld-v2.2.1/save-editor/.memdb --default-db memtrace --vector-dims 768",
+      "spawned_at": "2026-12-13T22:43:53.763311840+00:00"
+    }
+  ]
+}

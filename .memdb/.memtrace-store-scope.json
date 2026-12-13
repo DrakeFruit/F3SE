@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "members": [
+    {
+      "repo_id": "save-editor",
+      "path": "/home/davidg/Apps/frickbears3-4ld-v2.2.1/save-editor"
+    }
+  ],
+  "scope_source": {
+    "kind": "folder"
+  },
+  "published_by": {
+    "pid": 42914,
+    "command": "mcp",
+    "at_epoch_ms": 1797201833344
+  }
+}

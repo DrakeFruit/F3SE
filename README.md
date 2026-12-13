@@ -86,5 +86,5 @@ Trophy order, descriptions, gem types and icons come from the Extras trophy menu
 ## Credits
 
 - **Frickbears 3** by 4LD. This tool is unofficial and not affiliated with or endorsed by the Frickbears team.
-- **Pixel Operator** font by Jayvee Enaguas (CC0).
+- **Frickbear's Dialogue Font** by Zavarski ([GameBanana](https://gamebanana.com/tools/24365)), licensed under [CC BY-NC-ND 4.0](http://creativecommons.org/licenses/by-nc-nd/4.0/). Used for the interface font.
 - **UndertaleModTool / Underanalyzer** for GameMaker bytecode decompilation.
