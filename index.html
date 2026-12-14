@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Frickbear Editor — Frickbears 3 Save Editor</title>
   <meta name="description" content="Unofficial, fully local save editor for Frickbears 3. Edit run saves, records, unlocks, upgrades, minigames and settings in your browser.">
-  <meta name="theme-color" content="#15141d">
+  <meta name="theme-color" content="#c0c0c0">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/Frickbears-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/app.css">
@@ -18,7 +18,12 @@
 
   <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
     <div class="drop-overlay-inner">
-      <div class="drop-icon">⇣</div>
+      <div class="drop-icon">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+          <path d="M16 22V5M9 12l7-7 7 7"/>
+          <path d="M4 20v6a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-6"/>
+        </svg>
+      </div>
       <strong>DROP SAVE FILE</strong>
       <span>.wario / endlessdata .txt</span>
     </div>

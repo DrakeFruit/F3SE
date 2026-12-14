@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T23:30:00Z",
+  "title": "Design System: Frickbear Editor",
+  "extensions": {
+    "colorMeta": {
+      "chrome": {
+        "role": "neutral",
+        "displayName": "Chrome Gray",
+        "canonical": "#c0c0c0",
+        "tonalRamp": ["#2b2b2b", "#454545", "#606060", "#7b7b7b", "#969696", "#b0b0b0", "#c0c0c0", "#e9e9e9"]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#2b2b2b", "#464646", "#626262", "#7e7e7e", "#9a9a9a", "#b6b6b6", "#d2d2d2", "#ffffff"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink Black",
+        "canonical": "#000000",
+        "tonalRamp": ["#000000", "#181818", "#303030", "#484848", "#606060", "#787878", "#909090", "#a8a8a8"]
+      },
+      "selection": {
+        "role": "primary",
+        "displayName": "Selection Navy",
+        "canonical": "#000080",
+        "tonalRamp": ["#000033", "#000049", "#000060", "#000077", "#000080", "#2a2ab0", "#6666d0", "#b0b0f0"]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Danger Maroon",
+        "canonical": "#800000",
+        "tonalRamp": ["#300000", "#480000", "#600000", "#780000", "#800000", "#b02a2a", "#d06666", "#f0b0b0"]
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "Success Green",
+        "canonical": "#006000",
+        "tonalRamp": ["#002400", "#003800", "#004c00", "#006000", "#247a24", "#4c9c4c", "#84c084", "#c8e8c8"]
+      },
+      "gallery-wall": {
+        "role": "neutral",
+        "displayName": "Gallery Violet",
+        "canonical": "#160c25",
+        "tonalRamp": ["#08040d", "#0f0718", "#160c25", "#241534", "#342046", "#4b3160", "#6c4c84", "#a98bbd"]
+      },
+      "gold-label": {
+        "role": "tertiary",
+        "displayName": "Ochre Label",
+        "canonical": "#5a4700",
+        "tonalRamp": ["#1e1700", "#2f2500", "#403200", "#5a4700", "#7a6200", "#a28400", "#cbaa33", "#f0d98c"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles and the welcome lockup; Frickbears only." },
+      "headline": { "displayName": "Headline", "purpose": "Section and grouped page headings." },
+      "title": { "displayName": "Title", "purpose": "Panel heads, window title bars and tile titles." },
+      "body": { "displayName": "Body", "purpose": "Chrome text, navigation, buttons, names and values." },
+      "copy": { "displayName": "Copy", "purpose": "Descriptions, hints, notes, metadata and status copy; Tahoma for legibility." },
+      "label": { "displayName": "Label", "purpose": "Uppercase tags, counts, badges and column labels." }
+    },
+    "shadows": [
+      { "name": "window-lift", "value": "1px 1px 0 #808080", "purpose": "Top-level window and raised tile offset." },
+      { "name": "dialog-lift", "value": "2px 2px 0 #000000", "purpose": "Modals and toasts above the gray shell." },
+      { "name": "sunken-field", "value": "inset 1px 1px 0 #404040", "purpose": "Inputs, list boxes, progress troughs and gallery notes." }
+    ],
+    "motion": [
+      { "name": "state-step", "value": "steps(2, end) 120ms", "purpose": "Toast entrance; the rest of the UI changes state instantly, as Win95 does." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "960px" },
+      { "name": "lg", "value": "1200px" },
+      { "name": "window", "value": "1560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Application Window",
+      "kind": "custom",
+      "refersTo": "gallery-tile",
+      "description": "The gray shell with a title bar and beveled frame.",
+      "html": "<div class=\"ds-window\"><div class=\"ds-titlebar\"><span class=\"ds-x\">×</span><span class=\"ds-bear\">🐻</span><span class=\"ds-title\">Frickbear Editor — records.wario</span><span class=\"ds-help\">?</span></div><div class=\"ds-toolbar\"><span class=\"ds-tab\">RUN savedata.wario</span><span class=\"ds-tab ds-active\">REC records.wario</span></div></div>",
+      "css": ".ds-window { background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #808080; font-family: 'Frickbears', Tahoma, sans-serif; } .ds-titlebar { display:flex; align-items:center; gap:6px; padding:3px 4px; border-bottom:1px solid #808080; font-size:14.5px; } .ds-x,.ds-help { width:22px; height:20px; display:grid; place-items:center; background:#c0c0c0; border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080; line-height:1; } .ds-title { flex:1; font-weight:700; } .ds-toolbar { display:flex; gap:4px; padding:5px; border-top:1px solid #fff; } .ds-tab { font-size:13.5px; padding:4px 7px; background:#c0c0c0; border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #808080; } .ds-tab.ds-active { background:#fff; border-color:#404040 #fff #fff #404040; box-shadow: inset 1px 1px 0 #808080; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy primary action with the same 2px bevel as every other control.",
+      "html": "<button class=\"ds-btn-primary\">Download</button>",
+      "css": ".ds-btn-primary { min-height:30px; padding:4px 10px; font-family:'Frickbears', Tahoma, sans-serif; font-size:14px; color:#fff; background:#000080; border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow: inset 1px 1px 0 #4040c0, inset -1px -1px 0 #000040; cursor:pointer; } .ds-btn-primary:hover { background:#0000a8; } .ds-btn-primary:active { background:#000060; border-color:#404040 #fff #fff #404040; box-shadow: inset 1px 1px 0 #000040; } .ds-btn-primary:focus-visible { outline:1px dotted #000; outline-offset:2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "White sunken field for values and search.",
+      "html": "<input class=\"ds-input\" value=\"129.69\" aria-label=\"Paycheck\">",
+      "css": ".ds-input { width:180px; min-height:31px; padding:4px 7px; font-family:'Frickbears', Tahoma, sans-serif; font-size:15px; color:#000; background:#fff; border:2px solid; border-color:#808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #404040; border-radius:0; } .ds-input:focus { outline:1px dotted #000; outline-offset:-4px; background:#ffffef; }"
+    },
+    {
+      "name": "Navigation Row",
+      "kind": "nav",
+      "refersTo": "nav-active",
+      "description": "Sunken white list row with a navy active state.",
+      "html": "<div class=\"ds-nav\"><a class=\"ds-nav-row\" href=\"#\">Overview</a><a class=\"ds-nav-row ds-active\" href=\"#\">Achievements</a><a class=\"ds-nav-row\" href=\"#\">Settings</a></div>",
+      "css": ".ds-nav { width:220px; padding:3px; background:#fff; border:2px solid; border-color:#808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #404040; } .ds-nav-row { display:block; padding:4px 6px; font-family:'Frickbears', Tahoma, sans-serif; font-size:14.5px; color:#000; text-decoration:none; } .ds-nav-row:hover { background:#e0e0e0; } .ds-nav-row.ds-active { background:#000080; color:#fff; } .ds-nav-row:focus-visible { outline:1px dotted #000; outline-offset:-4px; }"
+    },
+    {
+      "name": "Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Small raised uppercase label for state and type.",
+      "html": "<span class=\"ds-tag\">Ruby</span>",
+      "css": ".ds-tag { display:inline-flex; align-items:center; min-height:20px; padding:0 4px; font-family:'Frickbears', Tahoma, sans-serif; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#000; background:#c0c0c0; border:1px solid #808080; box-shadow: inset 1px 1px 0 #fff; }"
+    },
+    {
+      "name": "Collection Tile",
+      "kind": "card",
+      "refersTo": "gallery-tile",
+      "description": "Plate-less light-gray square tile on the dark glitch-texture wall; owned, locked and new-in-2.2.1 states.",
+      "html": "<button class=\"ds-tile\" aria-label=\"Jeremy's For You and Me (unlocked)\" title=\"Jeremy's For You and Me\"><span class=\"ds-stage\"><img alt=\"\" src=\"assets/icons/trophy/0.png\"><span class=\"ds-check\">✓</span><span class=\"ds-new\">!</span></span></button>",
+      "css": ".ds-tile { position:relative; display:block; aspect-ratio:1/1; width:100%; padding:0; background:#c0c0c0; border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow:1px 1px 0 #000; cursor:pointer; font-family:'Frickbears', Tahoma, sans-serif; overflow:hidden; } .ds-stage { position:absolute; inset:0; display:grid; place-items:center; background:#c0c0c0; overflow:hidden; } .ds-stage img { width:100%; height:100%; object-fit:contain; image-rendering:pixelated; } .ds-check { position:absolute; top:4px; left:4px; width:21px; height:21px; display:grid; place-items:center; color:#000080; background:#fff; border:2px solid; border-color:#808080 #fff #fff #808080; box-shadow: inset 1px 1px 0 #404040; font-size:14px; } .ds-new { position:absolute; right:4px; bottom:4px; width:18px; height:18px; display:grid; place-items:center; color:#fff; background:#c1121f; border:1px solid #6d0a12; font-size:12px; font-weight:700; }"
+    },
+    {
+      "name": "Status Bar",
+      "kind": "custom",
+      "refersTo": "button",
+      "description": "Sticky three-cell report of file, bytes and dirty state.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-cell ds-grow\">records.wario</span><span class=\"ds-cell\">Records · 6,163 bytes</span><span class=\"ds-cell\">No changes</span></div>",
+      "css": ".ds-status { display:flex; gap:2px; padding:3px; background:#c0c0c0; border:2px solid; border-color:#fff #404040 #404040 #fff; box-shadow:1px 1px 0 #808080; font-family:Tahoma, Verdana, sans-serif; font-size:12px; } .ds-cell { padding:2px 6px; min-height:21px; display:flex; align-items:center; border:2px solid; border-color:#808080 #fff #fff #808080; background:#c0c0c0; white-space:nowrap; } .ds-grow { flex:1; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Backstage Console",
+    "overview": "Frickbear Editor is framed as a working Windows 95 program running inside the Frickbears 3 Extras menu: a gray application window with a beveled [X] title bar, document tabs, a sunken navigation list and white inset work areas. Administrative work stays flat Win95 gray; collection pages open a dark violet gallery room where the game's pixel art is the only saturated colour.",
+    "keyCharacteristics": ["Gray Win95 chrome with hard bevels and zero radius.", "White sunken work areas and pale-gray raised tiles.", "Navy selection and primary actions.", "Frickbears display face for chrome and names; Tahoma for running copy.", "Game art as the only saturated imagery.", "Dark violet gallery rooms inside the gray shell."],
+    "rules": [
+      { "name": "The Flat Chrome Rule", "body": "All surfaces are gray at rest. A white field only appears where the user reads or edits; a violet field only appears inside a collection wall.", "section": "colors" },
+      { "name": "The Navy Is Selection Rule", "body": "Navy marks the thing that is active, owned or primary. It is never used as decoration.", "section": "colors" },
+      { "name": "The 12px Floor Rule", "body": "No shipping text is set below 12px. Pixel-face controls may be 12–17px; reading copy is 13.5–14px.", "section": "typography" },
+      { "name": "The Two-Face Rule", "body": "Frickbears is for identity, chrome and short data. Tahoma is for any sentence the user has to read. Never set a paragraph in the pixel face.", "section": "typography" },
+      { "name": "The Bevel Is the Shadow Rule", "body": "If a surface needs depth, invert or stack a 2px bevel. Do not add blur, glass or a colored halo.", "section": "elevation" }
+    ],
+    "dos": ["Do keep every surface square and beveled; use 1–2px borders, never radius.", "Do reserve navy for selection, ownership and the primary action.", "Do set running copy in Tahoma at 13.5px or larger and chrome/names in Frickbears at 12px or larger.", "Do let game art carry saturation; gray is the default for all chrome.", "Do use the dark violet wall only inside collection pages, with light-gray tiles on top.", "Do show a check for owned and a lock for locked in the same corner of each tile.", "Do keep the description strip white and fully readable."],
+    "donts": ["Don't add rounded corners, soft shadows, blur, glass or gradient text.", "Don't use navy as a background wash or decorative accent.", "Don't put paragraphs in the Frickbears face or set text below 12px.", "Don't use the dark gallery wall for forms, settings, raw JSON or the welcome screen.", "Don't add per-tile controls beyond the ownership toggle, lock/check badge and one info affordance.", "Don't let a collection tile show a truncated ID, price or second description.", "Don't invent a second visual world for the welcome page or modals."]
+  }
+}

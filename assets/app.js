@@ -358,7 +358,7 @@
     groupBy: { animatronics: 'set' },
     showUnknown: false,
     filters: {},
-    ui: { crt: true, bannerDismissed: false },
+    ui: { crt: false, bannerDismissed: false },
     modal: null,
     route: 'welcome'
   };
@@ -730,28 +730,23 @@
     <rect x="8" y="7" width="16" height="2" fill="#2b2937"/>
   </svg>`;
 
-  const MONITOR_SVG = `<svg class="monitor" viewBox="0 0 480 340" shape-rendering="crispEdges" role="img" aria-label="A retro CRT monitor showing a pixel-art bear">
+  const MONITOR_SVG = `<svg class="monitor" viewBox="0 0 480 340" shape-rendering="crispEdges" role="img" aria-label="A gray desktop monitor showing the Frickbears 3 save screen">
     <defs>
       <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
-        <rect width="4" height="2" fill="#000" opacity=".22"/>
+        <rect width="4" height="2" fill="#000" opacity=".25"/>
       </pattern>
-      <radialGradient id="glow" cx="50%" cy="45%" r="55%">
-        <stop offset="0" stop-color="#e53170" stop-opacity=".20"/>
-        <stop offset="1" stop-color="#e53170" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#332f44"/>
-        <stop offset="1" stop-color="#232030"/>
-      </linearGradient>
     </defs>
-    <ellipse cx="240" cy="180" rx="220" ry="150" fill="url(#glow)"/>
-    <rect x="52" y="302" width="62" height="18" fill="#2a2737" stroke="#16141f" stroke-width="3"/>
-    <rect x="366" y="302" width="62" height="18" fill="#2a2737" stroke="#16141f" stroke-width="3"/>
-    <rect x="24" y="18" width="432" height="292" fill="url(#case)" stroke="#4f4967" stroke-width="4"/>
-    <rect x="38" y="32" width="404" height="242" fill="#0c0b12" stroke="#5a5374" stroke-width="3"/>
-    <rect x="50" y="44" width="380" height="216" fill="#171326"/>
-    <rect x="50" y="44" width="380" height="216" fill="url(#scan)"/>
-    <g transform="translate(178 62) scale(7.4)" shape-rendering="crispEdges">
+    <rect x="72" y="304" width="336" height="14" fill="#808080"/>
+    <rect x="72" y="304" width="336" height="4" fill="#404040"/>
+    <rect x="96" y="294" width="288" height="10" fill="#a0a0a0"/>
+    <rect x="24" y="12" width="432" height="284" fill="#c0c0c0" stroke="#000" stroke-width="2"/>
+    <rect x="26" y="14" width="428" height="280" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="28" y="16" width="424" height="276" fill="none" stroke="#808080" stroke-width="2"/>
+    <rect x="38" y="26" width="404" height="240" fill="#a0a0a0" stroke="#404040" stroke-width="2"/>
+    <rect x="42" y="30" width="396" height="232" fill="none" stroke="#fff" stroke-width="2"/>
+    <rect x="48" y="36" width="384" height="220" fill="#101018" stroke="#000" stroke-width="2"/>
+    <rect x="48" y="36" width="384" height="220" fill="url(#scan)"/>
+    <g transform="translate(180 56) scale(7.2)" shape-rendering="crispEdges">
       <rect x="2" y="4" width="3" height="3" fill="#b87b33"/>
       <rect x="15" y="4" width="3" height="3" fill="#b87b33"/>
       <rect x="6" y="0" width="8" height="2" fill="#201d2a"/>
@@ -767,16 +762,15 @@
       <rect x="2" y="5" width="1" height="4" fill="#b87b33"/>
       <rect x="17" y="5" width="1" height="4" fill="#b87b33"/>
     </g>
-    <text x="240" y="208" text-anchor="middle" fill="#ffc857" font-family="'Frickbears', monospace" font-size="13" letter-spacing="3">FRICKBEARS 3</text>
+    <text x="240" y="206" text-anchor="middle" fill="#ffc857" font-family="'Frickbears', monospace" font-size="13" letter-spacing="3">FRICKBEARS 3</text>
     <text x="240" y="226" text-anchor="middle" fill="#a7a1bc" font-family="'Frickbears', monospace" font-size="9" letter-spacing="2">SAVE DATA // READY</text>
-    <rect x="50" y="44" width="380" height="216" fill="none" stroke="#e53170" stroke-opacity=".28" stroke-width="2"/>
-    <circle cx="86" cy="290" r="7" fill="#1b1926" stroke="#5a5374" stroke-width="2"/>
-    <circle cx="110" cy="290" r="7" fill="#1b1926" stroke="#5a5374" stroke-width="2"/>
-    <rect x="160" y="284" width="150" height="9" fill="#14121c" stroke="#4f4967" stroke-width="2"/>
-    <rect x="320" y="282" width="90" height="13" fill="#14121c" stroke="#4f4967" stroke-width="2"/>
-    <rect x="334" y="286" width="6" height="5" fill="#b5e61d"/>
-    <rect x="346" y="286" width="24" height="5" fill="#3b374d"/>
-    <rect x="392" y="286" width="10" height="5" fill="#e53170"/>
+    <rect x="42" y="276" width="60" height="10" fill="#c0c0c0" stroke="#808080" stroke-width="1"/>
+    <rect x="46" y="279" width="8" height="4" fill="#008000"/>
+    <rect x="60" y="279" width="34" height="4" fill="#dfdfdf" stroke="#808080" stroke-width="1"/>
+    <rect x="352" y="276" width="80" height="10" fill="#c0c0c0" stroke="#808080" stroke-width="1"/>
+    <rect x="356" y="279" width="24" height="4" fill="#dfdfdf" stroke="#808080" stroke-width="1"/>
+    <rect x="386" y="279" width="10" height="4" fill="#808080"/>
+    <rect x="402" y="279" width="26" height="4" fill="#dfdfdf" stroke="#808080" stroke-width="1"/>
   </svg>`;
 
   /* ==========================================================================
@@ -872,12 +866,28 @@
   function entryToggle(a, on, path, opts = {}) {
     const search = `${a.name} ${a.alias || ''} ${a.role || ''} ${a.set || ''} ${a.debut || ''} ${a.desc || ''} ${a.defense ? a.defense.join(' ') : ''} ${a.id}`.toLowerCase();
     const title = opts.title || (a.known === false ? 'Hidden development slot' : (a.lore || a.desc || ''));
+    if (opts.gallery) {
+      const card = `<button type="button" class="entry entry-toggle gallery-card ${on ? 'on' : ''} ${a.known === false ? 'unknown' : ''}"
+        data-action="toggle" data-path="${esc(path)}" aria-pressed="${on ? 'true' : 'false'}"
+        aria-label="${esc(a.name)}${on ? ' (unlocked)' : ' (locked)'}"
+        data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}" data-new="${a.isNew ? 1 : 0}"
+        data-gallery-name="${esc(a.name)}" data-gallery-desc="${esc(a.lore || a.desc || title)}">
+        <span class="gallery-stage">
+          ${a.icon ? `<img class="gallery-art" src="${esc(a.icon)}" alt="" width="48" height="48">` : `<span class="gallery-art placeholder" aria-hidden="true">?</span>`}
+          <span class="gallery-lock" aria-hidden="true">${icon('lock')}</span>
+          <span class="gallery-check" aria-hidden="true">${icon('check')}</span>
+          ${a.isNew ? `<span class="gallery-new" aria-hidden="true">!</span>` : ''}
+        </span>
+      </button>`;
+      return `<div class="entry-wrap">${card}${opts.info && a.known ? `<button type="button" class="entry-info gallery-info" data-action="${esc(opts.infoAction || 'anim-info')}" data-id="${a.id}" title="Read the gallery description" aria-label="Details for ${esc(a.name)}">${icon('file')}</button>` : ''}</div>`;
+    }
     const core = `<button type="button" class="entry entry-toggle ${on ? 'on' : ''} ${a.known === false ? 'unknown' : ''}"
       data-action="toggle" data-path="${esc(path)}" aria-pressed="${on ? 'true' : 'false'}"
       data-search="${esc(search)}" data-role="${esc(a.role || 'Other')}" data-known="${a.known ? 1 : 0}" data-new="${a.isNew ? 1 : 0}"
+      data-gallery-name="${esc(a.name)}" data-gallery-desc="${esc(a.lore || a.desc || title)}"
       title="${esc(title)}">
       ${entryIconHTML(a)}
-      <span class="box" aria-hidden="true">✓</span>
+      <span class="box" aria-hidden="true">${icon('check')}</span>
       <span class="info">
         <span class="name">${esc(a.name)}</span>
         <span class="meta">${esc(opts.meta || a.role || '')}${a.salvageValue ? ` · ${fmtMoney(a.salvageValue)}` : ''}</span>
@@ -917,11 +927,9 @@
     const f = state.filters[gridId] || { q: '', role: 'all' };
     return `<div class="toolbar">
       <div class="search">${icon('search')}<input type="search" data-filter-grid="${gridId}" placeholder="${esc(placeholder)}" value="${esc(f.q)}" autocomplete="off"></div>
-      ${roles ? `<div class="filters">
-        <button type="button" class="filter ${(!f.role || f.role === 'all') ? 'active' : ''}" data-filter-role="all" data-grid="${gridId}">All</button>
-        ${ROLES.map(r => `<button type="button" class="filter ${f.role === r ? 'active' : ''}" data-filter-role="${esc(r)}" data-grid="${gridId}">${esc(ROLE_LABEL[r] || r)}</button>`).join('')}
-        <button type="button" class="filter ${f.role === 'known' ? 'active' : ''}" data-filter-role="known" data-grid="${gridId}">Known</button>
-      </div>` : ''}
+      ${roles ? `<label class="role-filter"><span>Role</span><select data-filter-role-select data-grid="${gridId}">
+        ${optionList([{ value: 'all', label: 'All roles' }, ...ROLES.map(r => ({ value: r, label: ROLE_LABEL[r] || r })), { value: 'known', label: 'Known only' }], f.role || 'all')}
+      </select></label>` : ''}
       <span class="count" data-count-grid="${gridId}"></span>
     </div>`;
   }
@@ -929,7 +937,7 @@
   function emptyState(msg) { return `<div class="empty">${msg}</div>`; }
 
   function chip(text, opts = {}) {
-    return `<span class="chip ${opts.plain ? 'plain' : ''}">${opts.raw ? text : esc(text)}${opts.remove ? `<button type="button" class="x" data-action="${opts.removeAction || 'remove-array-item'}" data-path="${esc(opts.path)}" data-index="${opts.index}" title="Remove">×</button>` : ''}</span>`;
+    return `<span class="chip ${opts.plain ? 'plain' : ''}">${opts.raw ? text : esc(text)}${opts.remove ? `<button type="button" class="x" data-action="${opts.removeAction || 'remove-array-item'}" data-path="${esc(opts.path)}" data-index="${opts.index}" title="Remove">${icon('x')}</button>` : ''}</span>`;
   }
 
   function bulkButton(label, bulk, opts = {}) {
@@ -1030,6 +1038,16 @@
     </div>`;
   }
 
+  function galleryDetailHTML() {
+    return `<div class="gallery-detail" id="gallery-detail" aria-live="polite">
+      <span class="gd-label">Gallery notes</span>
+      <div class="gd-copy">
+        <b class="gd-name">Select a tile</b>
+        <span class="gd-desc">Hover or focus a collection tile to read its gallery description.</span>
+      </div>
+    </div>`;
+  }
+
   function groupedEntriesHTML(gridId, groups, renderItem, opts = {}) {
     return groups.map(g => `<section class="group-block" data-group="${esc(g.key)}">
       <div class="group-head">
@@ -1037,7 +1055,7 @@
         <span class="group-count">${g.items.length}</span>
         ${g.sub ? `<span class="group-sub">${esc(g.sub)}</span>` : ''}
       </div>
-      <div class="${opts.trophy ? 'trophy-grid' : 'entries'} ${opts.wide ? 'wide' : ''}" data-grid="${esc(gridId)}">${g.items.map(renderItem).join('')}</div>
+      <div class="${opts.trophy ? 'trophy-grid' : 'entries'} ${opts.wide ? 'wide' : ''} ${opts.gallery ? 'gallery' : ''}" data-grid="${esc(gridId)}">${g.items.map(renderItem).join('')}</div>
     </section>`).join('');
   }
 
@@ -1073,6 +1091,61 @@
     </div>`);
   }
 
+  function openTrophyInfo(id) {
+    const t = TROPHIES.find(x => x.id === Number(id));
+    if (!t) return;
+    const type = TROPHY_TYPE_BY_ID.get(t.type) || { name: t.typeName || 'Trophy', color: '#ffc857' };
+    openInfo(t.name, `${type.name} · ${trophyGamemode(t)}`, `<div class="anim-detail">
+      <div class="anim-detail-head">
+        <img class="anim-detail-icon" src="${esc(t.icon)}" alt="">
+        <div class="anim-detail-title">
+          <b>${esc(t.name)}</b>
+          <div class="chips"><span class="tag">${esc(type.name)}</span><span class="tag">${esc(trophyGamemode(t))}</span></div>
+        </div>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">Description</div>
+        <p class="inline-note">${esc(t.desc || 'No description available.')}</p>
+      </div>
+    </div>`);
+  }
+
+  function openUpgradeInfo(id) {
+    const u = UPGRADE_BY_ID.get(Number(id));
+    if (!u) return;
+    openInfo(u.name, u.price ? `${fmtInt(u.price)} tokens` : 'Upgrade', `<div class="anim-detail">
+      <div class="anim-detail-head">
+        ${u.icon ? `<img class="anim-detail-icon" src="${esc(u.icon)}" alt="">` : ''}
+        <div class="anim-detail-title">
+          <b>${esc(u.name)}</b>
+          <div class="chips"><span class="tag">${u.price ? `${fmtInt(u.price)} tokens` : 'Upgrade'}</span></div>
+        </div>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">Description</div>
+        <p class="inline-note">${esc(u.desc || 'No description available.')}</p>
+      </div>
+    </div>`);
+  }
+
+  function openMinigameInfo(id) {
+    const m = MINIGAME_BY_ID.get(Number(id));
+    if (!m) return;
+    openInfo(m.name, `${m.category} · ${m.timer ? 'Timer' : 'Score'}`, `<div class="anim-detail">
+      <div class="anim-detail-head">
+        ${m.icon ? `<img class="anim-detail-icon" src="${esc(m.icon)}" alt="">` : ''}
+        <div class="anim-detail-title">
+          <b>${esc(m.name)}</b>
+          <div class="chips"><span class="tag">${esc(m.category)}</span><span class="tag">${m.timer ? 'Timer' : 'Score'}</span></div>
+        </div>
+      </div>
+      <div class="detail-block">
+        <div class="detail-label">Description</div>
+        <p class="inline-note">${esc(m.desc || 'No description available.')}</p>
+      </div>
+    </div>`);
+  }
+
   /* ==========================================================================
      Welcome page
      ========================================================================== */
@@ -1084,32 +1157,45 @@
         <span class="dot"></span>
         <span class="kind">${kindShort(file.kind)}</span>
         <span class="name">${esc(file.name)}</span>
-        <span class="close" data-action="remove-file" data-id="${file.id}" title="Remove from editor">×</span>
+        <span class="close" data-action="remove-file" data-id="${file.id}" title="Remove from editor">${icon('x')}</span>
       </button>`).join('');
 
     const mobileSelect = state.files.length > 1 ? `<select id="mobile-file-select" class="mobile-file-select" aria-label="Switch file">
       ${state.files.map(file => `<option value="${file.id}" ${file.id === state.currentId ? 'selected' : ''}>${esc(file.name)}</option>`).join('')}
     </select>` : '';
 
+    const title = f ? `Frickbear Editor — ${f.name}` : `Frickbear Editor — v${APP_VERSION}`;
     return `<header class="topbar">
-      <a class="brand" href="#/welcome" aria-label="Frickbear Editor home">
-        <span class="brand-mark">${BEAR_SVG}</span>
-        <span class="brand-text"><b>FRICKBEAR<em>3</em></b><small>Save Editor</small></span>
-      </a>
-      <div class="topbar-sep"></div>
-      ${mobileSelect}
-      <div class="file-tabs">${tabs}</div>
-      <div class="topbar-actions">
-        ${!welcome && f ? `<span class="unsaved-pill ${f.dirty ? 'show' : ''}" id="unsaved-pill">● Unsaved</span>` : ''}
-        ${!welcome && f ? `<button type="button" class="btn btn-icon btn-ghost" data-action="undo" id="undo-btn" title="Undo (Ctrl+Z)" ${f.undo.length ? '' : 'disabled'}>${icon('undo')}</button>
-          <button type="button" class="btn btn-icon btn-ghost" data-action="redo" id="redo-btn" title="Redo (Ctrl+Shift+Z)" ${f.redo.length ? '' : 'disabled'}>${icon('redo')}</button>` : ''}
-        <button type="button" class="btn btn-ghost" data-action="upload">${icon('upload')} Upload</button>
-        ${welcome
-          ? (f ? `<button type="button" class="btn btn-primary" data-action="open-editor">${icon('arrow')} Open editor</button>` : '')
-          : `<button type="button" class="btn btn-primary" data-action="download" id="download-btn">${icon('download')} Download</button>
-             ${state.files.length > 1 ? `<button type="button" class="btn btn-ghost btn-icon" data-action="download-all" title="Download all files">${icon('box')}</button>` : ''}`}
+      <div class="titlebar">
+        ${welcome ? `<span class="win-close is-static" aria-hidden="true">${icon('x')}</span>` : `<a class="win-close" href="#/welcome" data-action="home" title="Close this file and return home" aria-label="Close editor and return home">${icon('x')}</a>`}
+        <span class="win-icon" aria-hidden="true">${BEAR_SVG}</span>
+        <span class="win-title" id="win-title">${esc(title)}</span>
+        <button type="button" class="win-help" data-action="about" title="About, credits and privacy">?</button>
+      </div>
+      <div class="menubar">
+        ${mobileSelect}
+        <div class="file-tabs">${tabs || `<span class="menubar-note">Local save tool · nothing is uploaded · back up first</span>`}</div>
+        <div class="topbar-actions">
+          ${!welcome && f ? `<span class="unsaved-pill ${f.dirty ? 'show' : ''}" id="unsaved-pill"><span class="unsaved-dot" aria-hidden="true"></span>Unsaved</span>` : ''}
+          ${!welcome && f ? `<button type="button" class="btn btn-icon" data-action="undo" id="undo-btn" title="Undo (Ctrl+Z)" aria-label="Undo" ${f.undo.length ? '' : 'disabled'}>${icon('undo')}</button>
+            <button type="button" class="btn btn-icon" data-action="redo" id="redo-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" ${f.redo.length ? '' : 'disabled'}>${icon('redo')}</button>` : ''}
+          <button type="button" class="btn" data-action="upload" aria-label="Upload a save file">${icon('upload')} Upload</button>
+          ${welcome
+            ? (f ? `<button type="button" class="btn btn-primary" data-action="open-editor">${icon('arrow')} Open editor</button>` : '')
+            : `<button type="button" class="btn btn-primary" data-action="download" id="download-btn" aria-label="Download this save file">${icon('download')} Download</button>
+               ${state.files.length > 1 ? `<button type="button" class="btn btn-icon" data-action="download-all" title="Download all files" aria-label="Download all files">${icon('box')}</button>` : ''}`}
+        </div>
       </div>
     </header>`;
+  }
+
+  function statusbarHTML(f) {
+    const bytes = f ? byteLength(JSON.stringify(f.data)) : 0;
+    return `<footer class="statusbar" aria-label="Status bar">
+      <span class="status-cell grow" id="status-file">${f ? esc(f.name) : 'Ready — no save loaded'}</span>
+      <span class="status-cell" id="status-bytes">${f ? `${kindLabel(f.kind)} · ${fmtInt(bytes)} bytes` : 'Local only'}</span>
+      <span class="status-cell" id="status-state">${f ? (f.dirty ? 'Unsaved changes' : 'No changes') : 'Frickbears 3 v' + esc(GAME_VERSION)}</span>
+    </footer>`;
   }
 
   function welcomeHTML() {
@@ -1132,7 +1218,7 @@
               </div>
               <div class="li-actions">
                 <button type="button" class="btn btn-sm btn-primary" data-action="open-file" data-id="${f.id}">Open ${icon('arrow')}</button>
-                <button type="button" class="btn btn-sm btn-ghost" data-action="remove-file" data-id="${f.id}" title="Remove">${icon('trash')}</button>
+                <button type="button" class="btn btn-sm btn-icon" data-action="remove-file" data-id="${f.id}" title="Remove">${icon('trash')}</button>
               </div>
             </div>`;
           }).join('')}
@@ -1143,40 +1229,42 @@
       <main class="welcome" id="main">
         <section class="hero">
           <div class="hero-copy">
-            <span class="hero-kicker"><span class="led"></span> Local save tool · v${esc(GAME_VERSION)}</span>
             <h1><span class="l1">FRICKBEARS 3</span><span class="l2">SAVE EDITOR</span></h1>
-            <p class="hero-sub">Edit <b>run saves</b>, <b>records</b> and <b>endless data</b> in the browser. Changes are saved by downloading the file.</p>
+            <p class="hero-sub">A local save editor for <b>Frickbears 3</b>. Edit run saves, records and endless data, then download a file the game accepts.</p>
             <div class="hero-badges">
-              <span class="tag gold">.wario / .txt</span>
-              <span class="tag green">100% local</span>
-              <span class="tag blue">No install</span>
-              <span class="tag pink">Backups first</span>
+              <span class="tag">.wario / .txt</span>
+              <span class="tag">100% local</span>
+              <span class="tag">No install</span>
+              <span class="tag">Back up first</span>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn btn-primary" data-action="upload">${icon('upload')} Open a save file</button>
-              <a class="btn btn-ghost" href="#templates">Start from scratch ${icon('arrow')}</a>
+              <button type="button" class="btn btn-primary btn-lg" data-action="upload">${icon('upload')} Open a save file</button>
+              <a class="btn btn-lg" href="#templates">Start from scratch ${icon('arrow')}</a>
             </div>
+            <p class="inline-note">v${esc(APP_VERSION)} · unofficial fan tool · save files are never uploaded</p>
           </div>
           <div class="hero-art">
             ${MONITOR_SVG}
-            <div class="hero-float f1"><b>202</b> gallery pages</div>
-            <div class="hero-float f2"><b>${BASE_ANIM}</b> animatronics</div>
-            <div class="hero-float f3"><b>63</b> trophies</div>
+            <div class="hero-stats">
+              <span><b>202</b> gallery pages</span>
+              <span><b>${BASE_ANIM}</b> animatronics</span>
+              <span><b>63</b> trophies</span>
+            </div>
           </div>
         </section>
 
         <button type="button" class="upload-zone" data-action="upload">
           <div class="uz-icon">${icon('upload')}</div>
-          <h2>Click here to upload your save</h2>
-          <p>Or drag and drop your save files anywhere on this page. Multiple files are welcome.</p>
-          <div class="file-kinds">
-            <span>savedata${esc(VERSION_TAG)}.wario</span>
-            <span>records${esc(VERSION_TAG)}.wario</span>
-            <span>endlessdata${esc(VERSION_TAG)}.txt</span>
+          <div class="uz-copy">
+            <h2>Click here to upload your save</h2>
+            <p>Or drag and drop your save files anywhere on this page. Multiple files are welcome.</p>
+            <div class="file-kinds">
+              <span>savedata${esc(VERSION_TAG)}.wario</span>
+              <span>records${esc(VERSION_TAG)}.wario</span>
+              <span>endlessdata${esc(VERSION_TAG)}.txt</span>
+            </div>
           </div>
         </button>
-
-        <div class="ticker"><span>BACK UP YOUR SAVES BEFORE EDITING &nbsp;·&nbsp; <b>${knownCount}</b> KNOWN GALLERY PAGES &nbsp;·&nbsp; <b>${BASE_ANIM}</b> BASE ANIMATRONICS &nbsp;·&nbsp; <b>66</b> UPGRADES &nbsp;·&nbsp; <b>16</b> MINIGAMES &nbsp;·&nbsp; <b>63</b> TROPHIES &nbsp;·&nbsp; <b>44</b> CUSTOM NIGHT CHALLENGES &nbsp;·&nbsp; LOCAL ONLY — NOTHING IS UPLOADED</span></div>
 
         ${loaded}
 
@@ -1209,7 +1297,7 @@
 
         <section class="welcome-section">
           <div class="welcome-section-head">
-            <div><h2>What you can edit</h2><p>Named everything. No guessing which array index means which bear.</p></div>
+            <div><h2>What you can edit</h2><p>Every array index is named. No guessing which bear is which.</p></div>
             <span class="num">FEATURES</span>
           </div>
           <div class="feature-grid">
@@ -1218,6 +1306,7 @@
             <div class="feature">${icon('palette')}<b>Skins & stickers</b><span>Every character skin slot, office skin, randomize toggles and endless-mode sticker levels.</span></div>
             <div class="feature">${icon('settings')}<b>Settings</b><span>Graphics, audio, gameplay, keybinds and shuffle options — with readable labels for every value.</span></div>
           </div>
+          <p class="inline-note feature-note"><b>${knownCount}</b> known gallery pages · <b>${BASE_ANIM}</b> base animatronics · <b>66</b> upgrades · <b>16</b> minigames · <b>63</b> trophies · <b>44</b> custom night challenges</p>
         </section>
 
         <section class="welcome-section">
@@ -1237,10 +1326,11 @@
             <span>Files are read with the browser File API and kept in this tab (and your browser's local storage for session restore). Nothing is uploaded. Downloads are generated locally.</span>
           </div>
           <div class="btn-row">
-            <button type="button" class="btn btn-ghost btn-sm" data-action="about">About & credits</button>
-            <button type="button" class="btn btn-ghost btn-sm" data-action="start-fresh">Clear session</button>
+            <button type="button" class="btn btn-sm" data-action="about">About & credits</button>
+            <button type="button" class="btn btn-sm" data-action="start-fresh">Clear session</button>
           </div>
         </footer>
+        ${statusbarHTML(currentFile())}
       </main>`;
   }
 
@@ -1326,8 +1416,8 @@
       <div class="sidebar-foot">
         <div class="sidebar-note"><strong>Back up first.</strong> Downloads replace the file in your AppData folder manually. Close the game before overwriting.</div>
         <div class="sidebar-fileinfo">${esc(f.name)}<br>${kindLabel(f.kind)} · ${fmtInt(byteLength(JSON.stringify(f.data)))} bytes</div>
-        <label class="sidebar-toggle" title="Toggle the CRT scanline effect">
-          <span>CRT scanlines</span>
+        <label class="sidebar-toggle" title="Toggle a subtle CRT scanline overlay">
+          <span>Scanlines</span>
           <input type="checkbox" id="crt-toggle" ${state.ui.crt ? 'checked' : ''}>
           <span class="track"></span>
         </label>
@@ -1451,7 +1541,7 @@
     const minis = d._Minigames || [];
     const chips = salvages.map((id, i) => {
       const a = ANIM_BY_ID.get(num(id));
-      return `<span class="chip">${a ? esc(a.name) : `#${esc(id)}`}<button type="button" class="x" data-action="remove-array-item" data-path="_Salvages" data-index="${i}" title="Remove">×</button></span>`;
+      return `<span class="chip">${a ? esc(a.name) : `#${esc(id)}`}<button type="button" class="x" data-action="remove-array-item" data-path="_Salvages" data-index="${i}" title="Remove">${icon('x')}</button></span>`;
     }).join('');
 
     return `${pageHead('Run save · Salvages', 'Salvages', 'Which animatronics have been salvaged in this run, plus the mask, scrap and minigame flags.')}
@@ -1506,7 +1596,7 @@
     const sd = d._ShuffleData || {};
     const calls = sd.PhoneCalls || [];
     const locations = sd.Locations || [];
-    const callChips = calls.map((id, i) => `<span class="chip">${esc(phoneName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_ShuffleData.PhoneCalls" data-index="${i}">×</button></span>`).join('');
+    const callChips = calls.map((id, i) => `<span class="chip">${esc(phoneName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_ShuffleData.PhoneCalls" data-index="${i}">${icon('x')}</button></span>`).join('');
     const locOptions = [12, 13, 14, 15, 16].map(id => ({ value: id, label: `${roomName(id)} (#${id})` }));
     const animOrder = Array.isArray(sd.Animatronics) ? sd.Animatronics.map(Number) : [];
     const missingAnims = range(BASE_ANIM).filter(i => !animOrder.includes(i));
@@ -1646,7 +1736,7 @@
       </div>
 
       <div class="section">${panel(`Unlock flags (${flags.length})`, 'Story / ending flags stored as strings', `
-        <div class="chips">${flags.map((v, i) => `<span class="chip">${esc(v)}<button type="button" class="x" data-action="remove-array-item" data-path="_UnlockFlags" data-index="${i}">×</button></span>`).join('') || '<span class="inline-note">No flags.</span>'}</div>
+        <div class="chips">${flags.map((v, i) => `<span class="chip">${esc(v)}<button type="button" class="x" data-action="remove-array-item" data-path="_UnlockFlags" data-index="${i}">${icon('x')}</button></span>`).join('') || '<span class="inline-note">No flags.</span>'}</div>
         <div class="flex mt-2">
           <input type="text" id="flag-input" placeholder="Add a flag, e.g. FredbearMode" style="flex:1;min-width:200px" autocomplete="off">
           <button type="button" class="btn btn-sm" data-action="add-flag">${icon('plus')} Add flag</button>
@@ -1675,7 +1765,7 @@
     if (tab === 'pages') {
       renderItem = (a) => entryToggle(a, !!current[a.id], `_UnlockedAnimatronics.${a.id}`, {
         info: true,
-        meta: `${a.role}${a.set && a.set !== 'None' ? ` · ${a.set}` : ''}${a.isNew ? ' · NEW' : ''}`
+        gallery: true
       });
     } else if (tab === 'deaths') {
       renderItem = (a) => entryNumber(a, deaths[a.id] ?? 0, `_DeathRecord.${a.id}`, { min: 0, meta: 'deaths' });
@@ -1685,7 +1775,7 @@
 
     const titles = { pages: 'Gallery pages', deaths: 'Death record', salvages: 'Salvage record' };
     const subs = {
-      pages: 'Unlocked character pages. Use the info button on a card to read its gallery description. Undescribed development slots are hidden by default.',
+      pages: 'Unlocked character pages. Use the info button on a tile to read its gallery description. Undescribed development slots are hidden by default.',
       deaths: 'Permanent number of times each character has killed you. Shown in Extras → Statistics.',
       salvages: 'Permanent number of times each character has been successfully salvaged.'
     };
@@ -1701,7 +1791,7 @@
 
     return `${pageHead('Records · Collection', 'Animatronics', 'Gallery pages, death counters and salvage counters from the records file.')}
       ${tabsHTML('animatronics', tab, [['pages', 'Gallery pages'], ['deaths', 'Death record'], ['salvages', 'Salvage record']])}
-      <div class="section">${panel(titles[tab], subs[tab], toolbar + groupedEntriesHTML(gridId, groups, renderItem), actions)}</div>
+      <div class="section">${panel(titles[tab], subs[tab], toolbar + (tab === 'pages' ? galleryDetailHTML() + `<div class="gallery-wall">${groupedEntriesHTML(gridId, groups, renderItem, { gallery: true })}</div>` : groupedEntriesHTML(gridId, groups, renderItem)), actions)}</div>
       <div class="section">${panel('Roster notes', 'Why some slots are hidden', `<div class="kv-list">
         <div class="kv"><span class="k">Gallery array slots</span><span class="v">202 (index 0–201)</span></div>
         <div class="kv"><span class="k">Described / used slots</span><span class="v">${KNOWN_ANIM.length}</span></div>
@@ -1715,16 +1805,18 @@
 
   function upgradeCardHTML(u, on) {
     const search = `${u.name} ${u.desc} ${u.price || ''} ${u.id}`.toLowerCase();
-    return `<button type="button" class="upgrade-card ${on ? 'on' : ''}"
+    const card = `<button type="button" class="entry gallery-card upgrade-card ${on ? 'on' : ''}"
       data-action="toggle" data-path="_UpgradeRecord.${u.id}" aria-pressed="${on ? 'true' : 'false'}"
-      data-search="${esc(search)}" data-role="Upgrade" data-known="1" title="${esc(u.desc || u.name)}">
-      ${u.icon ? `<img class="upgrade-card-icon" src="${esc(u.icon)}" alt="" width="44" height="44">` : '<span class="upgrade-card-icon placeholder">?</span>'}
-      <span class="upgrade-card-body">
-        <span class="upgrade-card-name"><span>${esc(u.name)}</span>${u.price ? `<span class="tag gold">${fmtInt(u.price)} tokens</span>` : ''}</span>
-        <span class="upgrade-card-desc">${esc(u.desc || 'No description available.')}</span>
+      aria-label="${esc(u.name)}${on ? ' (unlocked)' : ' (locked)'}"
+      data-search="${esc(search)}" data-role="Upgrade" data-known="1"
+      data-gallery-name="${esc(u.name)}" data-gallery-desc="${esc(u.desc || 'No description available.')}">
+      <span class="gallery-stage">
+        ${u.icon ? `<img class="gallery-art" src="${esc(u.icon)}" alt="" width="48" height="48">` : `<span class="gallery-art placeholder" aria-hidden="true">?</span>`}
+        <span class="gallery-lock" aria-hidden="true">${icon('lock')}</span>
+        <span class="gallery-check" aria-hidden="true">${icon('check')}</span>
       </span>
-      <span class="trophy-check" aria-hidden="true">✓</span>
     </button>`;
+    return `<div class="entry-wrap">${card}<button type="button" class="entry-info gallery-info" data-action="upgrade-info" data-id="${u.id}" title="Read the upgrade description" aria-label="Details for ${esc(u.name)}">${icon('file')}</button></div>`;
   }
 
   function pageUpgradesRecords(f) {
@@ -1732,7 +1824,7 @@
     const arr = d._UpgradeRecord || [];
     const cards = UPGRADES.map(u => upgradeCardHTML(u, !!arr[u.id]));
     return `${pageHead('Records · Collection', 'Upgrades', 'Every upgrade in the records file, with its icon, description and price.')}
-      <div class="section">${panel('Upgrade record', `<span data-counter="upgrades">${countTruthy(arr)}/${UPGRADES.length}</span> unlocked`, gridToolbar('upg-rec', 'Search upgrades by name or description…', false) + `<div class="upgrade-grid" data-grid="upg-rec">${cards.join('')}</div>`,
+      <div class="section">${panel('Upgrade record', `<span data-counter="upgrades">${countTruthy(arr)}/${UPGRADES.length}</span> unlocked`, gridToolbar('upg-rec', 'Search upgrades by name or description…', false) + galleryDetailHTML() + `<div class="gallery-wall"><div class="upgrade-grid" data-grid="upg-rec">${cards.join('')}</div></div>`,
         `${bulkButton('Unlock all', 'rec-unlock-upgrades', { cls: 'btn-gold' })}${bulkButton('Lock all', 'rec-lock-upgrades', { cls: 'btn-danger' })}`)}</div>
     `;
   }
@@ -1749,11 +1841,11 @@
     }));
     const unlockedHTML = groups.map(g => `<section class="group-block">
       <div class="group-head"><h3>${esc(g.name)}</h3><span class="group-count" data-mini-cat="${esc(g.id)}">${g.items.filter(m => !!unlocked[m.id]).length}/${g.items.length}</span></div>
-      <div class="entries" data-grid="minigames">${g.items.map(m => entryToggle(
+      <div class="entries gallery" data-grid="minigames">${g.items.map(m => entryToggle(
         { ...m, role: g.name, known: true },
         !!unlocked[m.id],
         `_UnlockedMinigames.${m.id}`,
-        { meta: `${g.name}${m.timer ? ' · timer-based' : ''}` }
+        { gallery: true, info: true, infoAction: 'minigame-info' }
       )).join('')}</div>
     </section>`).join('');
 
@@ -1761,7 +1853,7 @@
     const scoreFields = MINIGAMES.map(m => field(m.name, `_HiScoresOverall.${m.id}`, scores[m.id] ?? 0, { min: 0, step: '0.1', hint: m.timer ? 'Timer-based score' : '' })).join('');
 
     return `${pageHead('Records · Collection', 'Minigames', 'Cartridge unlocks, token totals and personal bests, grouped by how each game is obtained.')}
-      <div class="section">${panel('Unlocked minigames', `<span data-counter="minigames">${computeStats(f).counters.minigames}</span> unlocked`, gridToolbar('minigames', 'Search minigames…', false) + unlockedHTML,
+      <div class="section">${panel('Unlocked minigames', `<span data-counter="minigames">${computeStats(f).counters.minigames}</span> unlocked`, gridToolbar('minigames', 'Search minigames…', false) + galleryDetailHTML() + `<div class="gallery-wall">${unlockedHTML}</div>`,
         `${bulkButton('Unlock all', 'rec-unlock-minigames', { cls: 'btn-gold' })}${bulkButton('Lock all', 'rec-lock-minigames', { cls: 'btn-danger' })}`)}</div>
       <div class="split section">
         <div>${panel('Tokens earned', 'Per minigame (best/total as stored)', `<div class="fields cols-2">${tokenFields}</div>`, `${bulkButton('Max tokens', 'rec-max-tokens')}${bulkButton('Reset', 'rec-clear-tokens', { cls: 'btn-danger' })}`)}</div>
@@ -1780,23 +1872,18 @@
   function trophyCardHTML(t, on) {
     const type = TROPHY_TYPE_BY_ID.get(t.type) || { name: t.typeName || 'Trophy', color: '#ffc857' };
     const search = `${t.name} ${t.desc} ${type.name} ${trophyGamemode(t)} ${t.id}`.toLowerCase();
-    return `<button type="button" class="trophy-card ${on ? 'on' : ''}"
+    const card = `<button type="button" class="entry gallery-card trophy-card ${on ? 'on' : ''}"
       data-action="toggle" data-path="_UnlockedTrophies.${t.id}" aria-pressed="${on ? 'true' : 'false'}"
-      data-search="${esc(search)}" data-role="${esc(type.name)}" data-known="1" title="${esc(t.desc || t.name)}">
-      <span class="trophy-art">
-        <img src="${esc(t.icon)}" alt="" width="48" height="48">
-        <span class="trophy-check" aria-hidden="true">✓</span>
-      </span>
-      <span class="trophy-copy">
-        <span class="trophy-name">${esc(t.name)}</span>
-        <span class="trophy-desc">${esc(t.desc || 'No description available.')}</span>
-        <span class="trophy-meta">
-          <span class="tag gem-tag" style="--gem:${esc(type.color)}">${esc(type.name)}</span>
-          <span class="tag">${esc(trophyGamemode(t))}</span>
-          ${t.display ? '' : '<span class="tag pink">Secret</span>'}
-        </span>
+      aria-label="${esc(t.name)}${on ? ' (unlocked)' : ' (locked)'}"
+      data-search="${esc(search)}" data-role="${esc(type.name)}" data-known="1"
+      data-gallery-name="${esc(t.name)}" data-gallery-desc="${esc(t.desc || 'No description available.')}">
+      <span class="gallery-stage">
+        <img class="gallery-art" src="${esc(t.icon)}" alt="" width="48" height="48">
+        <span class="gallery-lock" aria-hidden="true">${icon('lock')}</span>
+        <span class="gallery-check" aria-hidden="true">${icon('check')}</span>
       </span>
     </button>`;
+    return `<div class="entry-wrap">${card}<button type="button" class="entry-info gallery-info" data-action="trophy-info" data-id="${t.id}" title="Read the trophy description" aria-label="Details for ${esc(t.name)}">${icon('file')}</button></div>`;
   }
 
   function pageTrophies(f) {
@@ -1820,7 +1907,7 @@
     }).join('');
 
     return `${pageHead('Records · Collection', 'Achievements', 'All 63 trophies grouped by gem category, in the same order as the Extras menu.')}
-      <div class="section">${panel('Trophies', `<span data-counter="trophies">${countTruthy(arr)}/${TROPHIES.length}</span> unlocked`, gridToolbar('trophies', 'Search trophies by name or description…', false) + groupHTML,
+      <div class="section">${panel('Trophies', `<span data-counter="trophies">${countTruthy(arr)}/${TROPHIES.length}</span> unlocked`, gridToolbar('trophies', 'Search trophies by name or description…', false) + galleryDetailHTML() + `<div class="gallery-wall">${groupHTML}</div>`,
         `${bulkButton('Unlock all', 'rec-unlock-trophies', { cls: 'btn-gold' })}${bulkButton('Lock all', 'rec-lock-trophies', { cls: 'btn-danger' })}`)}</div>
       <div class="section">${panel('How the game orders them', 'Gem categories', `<p class="inline-note">The Extras menu sorts by gem type (Ruby → Bloodstone) and then by internal ID. <b>Bloodstone</b> trophies are normally hidden until unlocked; this editor shows them so they can be edited. Descriptions marked <b>Secret</b> are hidden in-game until earned.</p>`)}</div>
     `;
@@ -1950,7 +2037,7 @@
           ${field('Rounds beaten', '_EndlessRoundsBeaten', d._EndlessRoundsBeaten, { min: 0 })}
           ${field('Shuffle calls heard', '—', len(d._ShuffleCallsHeard), { disabled: true, hint: 'Managed as a list below' })}
         </div>
-        <div class="chips mt-2">${(d._ShuffleCallsHeard || []).map((id, i) => `<span class="chip">${esc(phoneName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_ShuffleCallsHeard" data-index="${i}">×</button></span>`).join('') || '<span class="inline-note">No calls heard.</span>'}</div>
+        <div class="chips mt-2">${(d._ShuffleCallsHeard || []).map((id, i) => `<span class="chip">${esc(phoneName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_ShuffleCallsHeard" data-index="${i}">${icon('x')}</button></span>`).join('') || '<span class="inline-note">No calls heard.</span>'}</div>
         <div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="heardcalls">${icon('plus')} Add heard call</button>${bulkButton('Clear', 'rec-clear-heardcalls', { cls: 'btn-danger' })}</div>`)}</div>
         <div>${panel('Ending flags', 'Derived from ClearedEndings', `<div class="kv-list">
           ${META.endings.map((name, i) => `<div class="kv"><span class="k">${esc(name)}</span><span class="v">${range(4).map(dr => fmtInt(d._ClearedEndings?.[dr]?.[i] ?? 0)).join(' / ')}</span></div>`).join('')}
@@ -2160,7 +2247,7 @@
       data-action="toggle-cartridge" data-id="${m.id}" aria-pressed="${on ? 'true' : 'false'}"
       data-search="${esc(search)}" data-role="Cartridge" data-known="1" title="${esc(m.desc || m.name)}">
       ${entryIconHTML(m)}
-      <span class="box" aria-hidden="true">✓</span>
+      <span class="box" aria-hidden="true">${icon('check')}</span>
       <span class="info"><span class="name">${esc(m.name)}</span><span class="meta">${esc(m.category || 'Cartridge')}</span></span>
       <span class="id">#${m.id}</span>
     </button>`;
@@ -2187,7 +2274,7 @@
     const carts = normalizeCartridges(inv.Cartridges);
     const cartItems = MINIGAMES.map(m => cartridgeButton(m, carts.includes(m.id)));
     const upgrades = d._Upgrades || [];
-    const upgradeChips = upgrades.map((id, i) => `<span class="chip">${esc(upgName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_Upgrades" data-index="${i}">×</button></span>`).join('');
+    const upgradeChips = upgrades.map((id, i) => `<span class="chip">${esc(upgName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_Upgrades" data-index="${i}">${icon('x')}</button></span>`).join('');
     const consumables = normalizeConsumables(inv.Consumables);
     const consumableRows = consumables.map((entry, i) => {
       const c = CONSUMABLE_BY_ID.get(entry.ID);
@@ -2206,7 +2293,7 @@
       </div>`;
     }).join('');
     const whacked = inv.WhackedChars || [];
-    const whackedChips = whacked.map((id, i) => `<span class="chip">${esc(animName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_EndlessInventory.WhackedChars" data-index="${i}">×</button></span>`).join('');
+    const whackedChips = whacked.map((id, i) => `<span class="chip">${esc(animName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_EndlessInventory.WhackedChars" data-index="${i}">${icon('x')}</button></span>`).join('');
 
     const repeatUpgrades = normalizeRepeatUpgrades(rp.Upgrades);
     const repeatRows = repeatUpgrades.map((entry, i) => {
@@ -2242,7 +2329,7 @@
 
       <div class="section">${panel('Whacked animatronics', `${whacked.length} removed this run`, `<div class="chips">${whackedChips || '<span class="inline-note">None removed.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="whacked">${icon('plus')} Add animatronic</button></div>`)}</div>
 
-      <div class="section">${panel('Salvage pool', `${len(d._Salvages)} entries`, `<div class="chips">${(d._Salvages || []).map((id, i) => `<span class="chip">${esc(animName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_Salvages" data-index="${i}">×</button></span>`).join('') || '<span class="inline-note">Empty.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="salvages">${icon('plus')} Edit pool</button></div>`)}</div>
+      <div class="section">${panel('Salvage pool', `${len(d._Salvages)} entries`, `<div class="chips">${(d._Salvages || []).map((id, i) => `<span class="chip">${esc(animName(id))}<button type="button" class="x" data-action="remove-array-item" data-path="_Salvages" data-index="${i}">${icon('x')}</button></span>`).join('') || '<span class="inline-note">Empty.</span>'}</div><div class="btn-row mt-2"><button type="button" class="btn btn-sm" data-action="open-picker" data-picker="salvages">${icon('plus')} Edit pool</button></div>`)}</div>
 
       <div class="section">${panel('Repeat prevention', 'Stops repeated shops, animatronics and upgrades in a run', `
         <div class="fields cols-3">
@@ -2561,7 +2648,7 @@
     if (m.type === 'confirm') {
       html = `<div class="modal-backdrop" data-action="modal-backdrop">
         <div class="modal small" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-          <div class="modal-head"><div><h3 id="modal-title">${esc(m.title)}</h3></div><button type="button" class="modal-close" data-action="modal-close" aria-label="Close">×</button></div>
+          <div class="modal-head"><div><h3 id="modal-title">${esc(m.title)}</h3></div><button type="button" class="modal-close" data-action="modal-close" aria-label="Close">${icon('x')}</button></div>
           <div class="modal-body"><p class="inline-note">${esc(m.text)}</p></div>
           <div class="modal-foot"><button type="button" class="btn btn-ghost" data-action="modal-close">Cancel</button><button type="button" class="btn ${m.danger ? 'btn-danger' : 'btn-primary'}" data-action="confirm-yes">${esc(m.confirm || 'Confirm')}</button></div>
         </div>
@@ -2569,7 +2656,7 @@
     } else if (m.type === 'info') {
       html = `<div class="modal-backdrop" data-action="modal-backdrop">
         <div class="modal" role="dialog" aria-modal="true">
-          <div class="modal-head"><div><h3>${esc(m.title)}</h3><div class="sub">${esc(m.sub || '')}</div></div><button type="button" class="modal-close" data-action="modal-close">×</button></div>
+          <div class="modal-head"><div><h3>${esc(m.title)}</h3><div class="sub">${esc(m.sub || '')}</div></div><button type="button" class="modal-close" data-action="modal-close">${icon('x')}</button></div>
           <div class="modal-body">${m.body}</div>
           <div class="modal-foot"><button type="button" class="btn btn-primary" data-action="modal-close">Close</button></div>
         </div>
@@ -2577,7 +2664,7 @@
     } else if (m.type === 'keybind') {
       html = `<div class="modal-backdrop">
         <div class="modal small" role="dialog" aria-modal="true">
-          <div class="modal-head"><div><h3>Press a key</h3><div class="sub">Esc cancels</div></div><button type="button" class="modal-close" data-action="modal-close">×</button></div>
+          <div class="modal-head"><div><h3>Press a key</h3><div class="sub">Esc cancels</div></div><button type="button" class="modal-close" data-action="modal-close">${icon('x')}</button></div>
           <div class="modal-body center"><p class="inline-note">Listening for the next key press…</p><div style="font-family:var(--mono);font-size:36px;color:var(--gold);padding:18px">?</div></div>
         </div>
       </div>`;
@@ -2586,14 +2673,14 @@
         <div class="modal" role="dialog" aria-modal="true">
           <div class="modal-head">
             <div><h3>${esc(m.title)}</h3><div class="sub">${esc(m.sub || '')}</div></div>
-            <button type="button" class="modal-close" data-action="modal-close">×</button>
+            <button type="button" class="modal-close" data-action="modal-close">${icon('x')}</button>
           </div>
           <div class="modal-body">
             <div class="toolbar"><div class="search">${icon('search')}<input type="search" data-picker-search placeholder="Search…" autocomplete="off"></div><span class="count" id="picker-count">${m.selected.size} selected</span></div>
             <div class="picker-list" id="picker-list">
               ${m.items.map(item => `<div class="picker-item ${m.selected.has(item.id) ? 'on' : ''}" data-action="picker-toggle" data-id="${item.id}" data-search="${esc((item.name + ' ' + (item.desc || '') + ' ' + item.id + ' ' + (item.meta || '')).toLowerCase())}">
                 ${item.icon ? `<img class="picker-icon" src="${esc(item.icon)}" alt="">` : ''}
-                <span class="pbox">✓</span>
+                <span class="pbox">${icon('check')}</span>
                 <span class="pinfo"><span class="pname">${esc(item.name)}</span><span class="pdesc">${esc(item.desc || item.meta || '')}</span></span>
                 <span class="pid">#${item.id}</span>
               </div>`).join('')}
@@ -2737,7 +2824,8 @@
         <main class="content" id="main">
           ${pageFor(f)}
         </main>
-      </div>`;
+      </div>
+      ${statusbarHTML(f)}`;
     app.innerHTML = html;
     document.title = `${PAGE_TITLES[state.page] || 'Editor'} · ${f.name} · Frickbear Editor`;
     applyAllFilters();
@@ -2754,6 +2842,14 @@
     const f = currentFile();
     const pill = $('#unsaved-pill');
     if (pill) pill.classList.toggle('show', !!f?.dirty);
+    const winTitle = $('#win-title');
+    if (winTitle) winTitle.textContent = f ? `Frickbear Editor — ${f.name}${f.dirty ? ' *' : ''}` : `Frickbear Editor — v${APP_VERSION}`;
+    const statusState = $('#status-state');
+    if (statusState) statusState.textContent = !f ? `Frickbears 3 v${GAME_VERSION}` : (f.dirty ? 'Unsaved changes' : 'No changes');
+    const statusFile = $('#status-file');
+    if (statusFile) statusFile.textContent = f ? f.name : 'Ready — no save loaded';
+    const statusBytes = $('#status-bytes');
+    if (statusBytes) statusBytes.textContent = f ? `${kindLabel(f.kind)} · ${fmtInt(byteLength(JSON.stringify(f.data)))} bytes` : 'Local only';
     const undoBtn = $('#undo-btn');
     if (undoBtn) undoBtn.disabled = !f || !f.undo.length;
     const redoBtn = $('#redo-btn');
@@ -2825,10 +2921,10 @@
      ========================================================================== */
 
   function notify(message, type = 'success') {
-    const icons = { success: '✓', error: '!', warn: '!', info: 'i' };
+    const icons = { success: icon('check'), error: icon('alert'), warn: icon('alert'), info: icon('file') };
     const el = document.createElement('div');
     el.className = `toast ${type}`;
-    el.innerHTML = `<span class="ticon">${icons[type] || '·'}</span><span class="tmsg">${esc(message)}</span>`;
+    el.innerHTML = `<span class="ticon">${icons[type] || icon('file')}</span><span class="tmsg">${esc(message)}</span>`;
     toastStack.appendChild(el);
     setTimeout(() => {
       el.classList.add('out');
@@ -2846,7 +2942,7 @@
       if (!raw) return;
       const s = JSON.parse(raw);
       if (!s || !Array.isArray(s.files)) return;
-      state.ui.crt = s.ui?.crt !== false;
+      state.ui.crt = s.ui?.crt === true;
       state.ui.bannerDismissed = !!s.ui?.bannerDismissed;
       for (const item of s.files) {
         if (!item || !item.id || !item.name || !isObj(item.data)) continue;
@@ -3000,6 +3096,8 @@
         commitField(f, path, value);
         el.classList.toggle('on', value);
         el.setAttribute('aria-pressed', value ? 'true' : 'false');
+        const label = el.getAttribute('aria-label');
+        if (label) el.setAttribute('aria-label', label.replace(/ \((unlocked|locked)\)$/, value ? ' (unlocked)' : ' (locked)'));
         const sw = el.querySelector('.switch');
         if (sw) sw.classList.toggle('on', value);
         const box = el.querySelector('.box');
@@ -3049,6 +3147,9 @@
       case 'redo': if (f) redo(f); return;
       case 'open-picker': if (f) openPickerFor(f, el.dataset.picker); return;
       case 'anim-info': openAnimInfo(el.dataset.id); return;
+      case 'trophy-info': openTrophyInfo(el.dataset.id); return;
+      case 'upgrade-info': openUpgradeInfo(el.dataset.id); return;
+      case 'minigame-info': openMinigameInfo(el.dataset.id); return;
       case 'set-group':
         state.groupBy[el.dataset.key || 'animatronics'] = el.dataset.value;
         renderApp({ preserveScroll: true });
@@ -3356,6 +3457,14 @@
     }
   });
 
+  document.addEventListener('change', (event) => {
+    const el = event.target.closest?.('[data-filter-role-select]');
+    if (!el) return;
+    const gridId = el.dataset.grid;
+    state.filters[gridId] = { ...(state.filters[gridId] || { q: '' }), role: el.value };
+    applyFilter(gridId);
+  });
+
   document.addEventListener('click', (event) => {
     const el = event.target.closest('[data-filter-role]');
     if (!el) return;
@@ -3411,6 +3520,27 @@
       if (f) redo(f);
       return;
     }
+  });
+
+  // Collection gallery description follows the hovered/focused tile.
+  let lastGalleryTile = null;
+  function showGalleryDetail(el) {
+    if (!el || el === lastGalleryTile) return;
+    lastGalleryTile = el;
+    const box = $('#gallery-detail');
+    if (!box) return;
+    const name = box.querySelector('.gd-name');
+    const desc = box.querySelector('.gd-desc');
+    if (name) name.textContent = el.dataset.galleryName || '';
+    if (desc) desc.textContent = el.dataset.galleryDesc || '';
+  }
+  document.addEventListener('pointerover', (event) => {
+    const el = event.target.closest?.('[data-gallery-desc]');
+    if (el) showGalleryDetail(el);
+  });
+  document.addEventListener('focusin', (event) => {
+    const el = event.target.closest?.('[data-gallery-desc]');
+    if (el) showGalleryDetail(el);
   });
 
   // File picker
